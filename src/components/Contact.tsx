@@ -103,6 +103,8 @@ export const Contact = () => {
         </div>
 
         <form className="nt-form" onSubmit={handleSubmit} noValidate aria-describedby="form-note">
+          {/* Drawn Kreshant peeking over the top of the form, pen ready */}
+          <img src="/images/me/drawn-me.webp" alt="" width={900} height={869} className="nt-peek" loading="lazy" decoding="async" />
           <p id="form-note" className="nt-form-note">All fields are required.</p>
           <label htmlFor="contact-name">Your name</label>
           <input id="contact-name" name="name" type="text" autoComplete="name" placeholder="Your name, or your superhero alias" required />
