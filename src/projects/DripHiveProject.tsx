@@ -1,448 +1,366 @@
-import React, { useEffect, useRef, useMemo } from "react";
+// DripHiveProject.tsx
+// DripHive case study, in DripHive's own street language (lime, orange, electric
+// blue, purple on black) and connected to the night-sky homepage.
+// - Remotion brand intro in the hero
+// - Three.js merch showroom
+// - Images drip lime paint on hover, like the project's card on the homepage
+// - The website screens in a browser window with tabs; social posts in a phone feed
+// Text comes from src/data/projects.ts; nothing here is invented.
+
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { Navbar } from "../components/Navbar";
-import { Footer } from "../components/Footer";
+import { Player } from "@remotion/player";
+import { motion } from "motion/react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { projects } from "../data/projects";
+import { DripHiveIntro, DH, INTRO_FPS, INTRO_FRAMES } from "./driphive/DripHiveIntro";
+import { CardFx } from "../components/home/cardEffects";
+import { HomeFooter } from "../components/home/HomeFooter";
+import "./driphive/driphive.css";
 
-// ─── Brand Tokens ─────────────────────────────────────────
-const DH = {
-  orange: "#FF4500",
-  lime:   "#DDFE25",
-  blue:   "#007BFF",
-  black:  "#000000",
-  bg:     "#060606",
-  bgMid:  "#0d0d0d",
-  white:  "#F5F5F5",
-  muted:  "#888888",
-};
+const MerchRack = lazy(() => import("./driphive/MerchRack"));
 
-// ─── Noise grain overlay ──────────────────────────────────
-const Grain = () => (
-  <div className="pointer-events-none fixed inset-0 z-50 mix-blend-overlay"
-    style={{
-      opacity: 0.045,
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      backgroundRepeat: "repeat",
-      backgroundSize: "128px 128px",
-    }}
-  />
-);
+const project = projects.find((p) => p.id === "driphive")!;
+const next = projects.find((p) => p.id === "vexel");
 
-// ─── Spray-paint drip particles ────────────────────────────
-// Memoised so values don't re-randomise on render
-const SprayParticles = () => {
-  const drops = useMemo(() =>
-    Array.from({ length: 24 }, (_, i) => ({
-      id: i,
-      color: [DH.lime, DH.orange, DH.blue, DH.white][i % 4],
+/** Web-sized copy of a DripHive image (see public/images/projects/driphive/web). */
+const web = (src: string) => src.replace("/driphive/", "/driphive/web/").replace(/\.(png|jpe?g)$/i, ".webp");
+const section = (title: string) => project.sections?.find((s) => s.title === title);
+const paras = (text?: string) => (text ?? "").split("\n\n").filter(Boolean);
 
-      // spread across full screen
-      left: `${(i * 4.3) % 100}%`,
-      top: `${(i * 6.7) % 100}%`,
+type Shot = { src: string; alt: string };
 
-      // random-ish sizes
-      size: i % 7 === 0 ? 6 : 2 + (i % 4),
-      rotate: [0, (i % 2 === 0 ? 15 : -15)],
-
-      // faster motion
-      duration: i % 3 === 0 ? 5 : 3 + (i % 2),
-      delay: (i * 0.4) % 5,
-
-      // downward motion (gravity feel)
-      yRange: 120 + (i % 80),
-
-      // sideways drift
-      xDrift: (i % 2 === 0 ? 1 : -1) * (20 + (i % 30)),
-
-      // shape variation
-      isCircle: i % 3 !== 0,
-    })),
-  []);
-
-  return (
-    <div className="pointer-events-none fixed inset-0 z-999 overflow-hidden">
-      {drops.map((d) => (
-        <motion.div
-          key={d.id}
-          style={{
-            position: "absolute",
-            left: d.left,
-            top: d.top,
-
-            width: d.size,
-            height: d.size,
-
-            borderRadius: d.isCircle ? "50%" : "2px",
-
-            background: d.color,
-            boxShadow: `0 0 ${d.size * 4}px ${d.color}99`,
-            opacity: 0,
-          }}
-
-          animate={{
-            y: [0, d.yRange],                // fall down
-            x: [0, d.xDrift],                // drift sideways
-            opacity: [0, 0.9, 0.4, 0],       // fade like spray
-            scale: [0.8, 1, 0.95],           // subtle organic feel
-          }}
-
-          transition={{
-            duration: d.duration,
-            delay: d.delay,
-            repeat: Infinity,
-            ease: "easeIn",                  // sharp gravity feel
-          }}
-        />
-      ))}
-    </div>
-  );
-};
-
-// ─── Stencil / graffiti section marker ────────────────────
-const Marker = ({ num, label }: { num: string; label: string }) => (
-  <div className="flex items-center gap-4 mb-7">
-    <span
-      className="font-black tracking-[0.35em] uppercase px-3 py-1 border shrink-0"
-      style={{
-        fontFamily: "'Bebas Neue','Impact',sans-serif",
-        fontSize: "0.6rem",
-        color: DH.lime,
-        borderColor: `${DH.lime}70`,
-        boxShadow: `0 0 8px ${DH.lime}30`,
-      }}
-    >
-      {num}
-    </span>
-    <div className="h-px flex-1 opacity-15" style={{ background: DH.lime }} />
-    <span className="text-[9px] tracking-[0.3em] uppercase opacity-35" style={{ color: DH.white }}>
-      {label}
-    </span>
-  </div>
-);
-
-// ─── IMAGE GRID — FIXED ───────────────────────────────────
-// Rules (same pattern as Antaryatra / PixelEra fixes):
-// • NO background on wrapper   → no dark rectangle
-// • NO forced aspectRatio      → wide images show fully
-// • NO object-cover            → use object-contain
-// • NO p-2 padding             → image fills edge to edge
-// • 1 img  → centred, natural height
-// • 2 imgs → side by side
-// • 3 imgs → all 3 in one row
-// • 4+ imgs → 2-col grid
-const ImgGrid = ({ images, title }: { images: string[]; title: string }) => {
-  if (!images.length) return null;
-  const n = images.length;
-  const grid =
-    n === 1 ? "grid-cols-1 max-w-4xl mx-auto" :
-    n === 2 ? "grid-cols-1 md:grid-cols-2" :
-    n === 3 ? "grid-cols-1 md:grid-cols-3" :
-              "grid-cols-1 md:grid-cols-2";
-
-  return (
-    <div className={`grid gap-3 mt-10 ${grid}`}>
-      {images.map((src, i) => (
-        <motion.div key={i} className="relative overflow-hidden group"
-          style={{ border: `1px solid ${DH.lime}20` }}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45, delay: i * 0.07 }}
-          whileHover={{ scale: 1.01, borderColor: `${DH.lime}60` }}>
-
-          {/* lime top-left corner bracket */}
-          <span className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 z-10"
-            style={{ borderColor: DH.lime }} />
-          {/* orange bottom-right corner bracket */}
-          <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 z-10"
-            style={{ borderColor: DH.orange }} />
-
-          {/* IMAGE — natural size, no background, no aspect ratio lock */}
-          <img src={src} alt={`${title} ${i + 1}`}
-            className="w-full h-auto block object-contain transition-transform duration-700 group-hover:scale-[1.03]"
-            loading="lazy" decoding="async" />
-
-          {/* subtle bottom gradient on hover */}
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400"
-            style={{ background: `linear-gradient(to top,rgba(0,0,0,0.35) 0%,transparent 50%)` }} />
-        </motion.div>
-      ))}
-    </div>
-  );
-};
-
-// ─── Gallery image (no forced sizing) ─────────────────────
-const GalleryImg = ({ src, index }: { src: string; index: number }) => (
-  <motion.div className="relative overflow-hidden group"
-    style={{ border: `1px solid ${DH.lime}18` }}
-    initial={{ opacity: 0 }}
-    whileInView={{ opacity: 1 }}
-    viewport={{ once: true }}
-    transition={{ delay: index * 0.08 }}
-    whileHover={{ scale: 1.01 }}>
-    <span className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 z-10" style={{ borderColor: DH.lime }} />
-    {/* NO background, NO padding, NO aspect ratio, NO object-cover */}
-    <img src={src} alt={`Gallery ${index + 1}`}
-      className="w-full h-auto block object-contain"
-      loading="lazy" />
-  </motion.div>
-);
-
-// ─── Street tag — decorative SVG graffiti squiggle ────────
-const StreetTag = ({ color = DH.lime, opacity = 0.07 }: { color?: string; opacity?: number }) => (
-  <svg width="220" height="60" viewBox="0 0 220 60"
-    style={{ opacity, pointerEvents: "none", display: "block" }}
-    fill="none">
-    <path
-      d="M10 42 C20 18 35 48 52 28 C68 8 80 50 98 30 C116 10 128 44 145 24 C162 4 175 46 195 26 C205 18 210 32 215 28"
-      stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
-    />
-    <path
-      d="M8 50 C30 38 50 52 72 44 C94 36 115 52 138 42 C162 32 183 50 210 40"
-      stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.5"
-    />
-  </svg>
-);
-
-// ─── Spray drip SVG — decorative corner deco ──────────────
-const SprayDrip = ({ color = DH.lime, size = 48 }: { color?: string; size?: number }) => (
-  <svg width={size} height={size * 1.4} viewBox="0 0 48 68"
-    style={{ pointerEvents: "none", display: "block" }} fill="none">
-    <circle cx="24" cy="18" r="14" fill={color} opacity="0.85" />
-    <path d="M21 30 Q22 46 20 56 Q22 62 24 64 Q26 62 28 56 Q26 46 27 30"
-      fill={color} opacity="0.75" />
-    <circle cx="19" cy="34" r="2" fill={color} opacity="0.4" />
-    <circle cx="29" cy="40" r="1.5" fill={color} opacity="0.35" />
-  </svg>
-);
-
-// ─── MAIN ─────────────────────────────────────────────────
 export const DripHiveProject = () => {
-  const project = projects.find((p) => p.id === "driphive")!;
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY       = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const [box, setBox] = useState<{ list: Shot[]; i: number } | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const [tall, setTall] = useState(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.title = "DripHive — Brand Identity | Kreshant Kumar";
+    document.title = "DripHive, brand identity: Kreshant Kumar";
+    document.body.classList.add("is-night");
+    // Page-only fonts: Poppins (the brand's body face) and Rubik Wet Paint (dripping display)
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800;900&family=Rubik+Wet+Paint&display=swap";
+    document.head.appendChild(link);
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia("(max-width: 700px)");
+    const apply = () => { setReduced(rm.matches); setTall(mq.matches); };
+    apply();
+    rm.addEventListener("change", apply);
+    mq.addEventListener("change", apply);
+    window.scrollTo(0, 0);
+    return () => { document.body.classList.remove("is-night"); link.remove(); rm.removeEventListener("change", apply); mq.removeEventListener("change", apply); };
   }, []);
 
+  const open = (list: Shot[], i: number) => setBox({ list, i });
+
+  const brand = section("Brand Direction");
+  const explore = section("Design Exploration");
+  const merch = section("Merch & Applications");
+  const social = section("Social Media");
+  const site = section("Website & Digital");
+  const mock = section("Mockups & Real-World Presence");
+  const concept = section("Concept");
+  const end = section("Conclusion");
+
+  const merchItems = useMemo(() => {
+    const names: Record<string, string> = {
+      "black-hoodie": "Hoodie", "black-shirt": "Oversized tee", "Hanging-tshirt-1": "Graphic tee",
+      "Free-Skateboard": "Skateboard", "Nike-Mockup": "Sneakers", sweatshirt: "Sweatshirt",
+    };
+    return (merch?.images ?? []).map((src) => {
+      const key = src.split("/").pop()!.replace(/\.[a-z]+$/i, "");
+      return { src: web(src), name: names[key] ?? key };
+    });
+  }, [merch]);
+
+  // The site screens, including the homepage screen that's in the project folder
+  const screens = useMemo(() => {
+    const list = [{ src: "/images/projects/driphive/web/site-home.webp", name: "Home" }];
+    (site?.images ?? []).forEach((s) => {
+      const key = s.split("/").pop()!.replace(/^site-|\.[a-z]+$/gi, "");
+      list.push({ src: web(s), name: key.charAt(0).toUpperCase() + key.slice(1) });
+    });
+    return list;
+  }, [site]);
+
   return (
-    <main style={{ background: DH.bg, color: DH.white }} className="relative min-h-screen">
-      <Grain />
-      <SprayParticles />
+    <div className="dh">
+      <a href="#dh-main" className="nt-skip">Skip to content</a>
+      <header className="dh-bar">
+        <Link to="/#work" className="dh-bar-back"><ArrowLeft className="h-4 w-4" aria-hidden /> All work</Link>
+        <span className="dh-bar-title" aria-hidden>DRIP<b>HIVE</b></span>
+        {next && <Link to={`/projects/${next.id}`} className="dh-bar-next">Next: {next.title} <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>}
+      </header>
 
-      <Navbar />
-
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <div ref={heroRef} className="relative h-dvh flex items-end overflow-hidden">
-
-        <motion.div className="absolute inset-0" style={{ y: heroY, opacity: heroOpacity }}>
-          <img src={project.hero || project.image} alt={project.title}
-            className="w-full h-full object-cover" loading="eager" />
-          <div className="absolute inset-0"
-            style={{ background: `linear-gradient(to top,${DH.black} 0%,${DH.black}CC 18%,transparent 58%)` }} />
-        </motion.div>
-
-        {/* decorative spray drip — top right */}
-        <div className="absolute top-24 right-8 md:right-16 z-10 opacity-60 hidden md:block">
-          <SprayDrip color={DH.lime} size={56} />
-        </div>
-        <div className="absolute top-32 right-24 z-10 opacity-30 hidden md:block">
-          <SprayDrip color={DH.orange} size={32} />
-        </div>
-
-        {/* hero text */}
-        <div className="relative z-10 px-6 md:px-12 pb-16 w-full max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}>
-
-            <div className="flex items-center gap-3 mb-5">
-              <span className="text-[10px] font-black tracking-[0.4em] uppercase px-3 py-1"
-                style={{ background: DH.lime, color: DH.black }}>
-                BRAND IDENTITY
-              </span>
-              <span className="text-[10px] tracking-[0.3em] uppercase opacity-50" style={{ color: DH.white }}>
-                {project.date}
-              </span>
-            </div>
-
-            <h1 className="leading-none font-black uppercase"
-              style={{
-                fontFamily: "'Bebas Neue','Impact',sans-serif",
-                fontSize: "clamp(4rem,14vw,10rem)",
-                color: DH.white,
-                textShadow: `4px 4px 0 ${DH.orange}`,
-              }}>
-              DRIP
-              <span style={{ color: DH.lime, textShadow: `4px 4px 0 ${DH.orange}` }}>HIVE</span>
-            </h1>
-
-            {/* street tag squiggle under the title */}
-            <StreetTag color={DH.lime} opacity={0.35} />
-
-            <p className="text-sm md:text-base max-w-xl mt-3 leading-relaxed opacity-70" style={{ color: DH.white }}>
-              {project.description}
-            </p>
-          </motion.div>
-        </div>
-
-        {/* scroll cue */}
-        <motion.div className="absolute bottom-6 right-8 flex flex-col items-center gap-2 opacity-40"
-          animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-          <span className="text-[9px] tracking-[0.3em] uppercase" style={{ color: DH.lime }}>SCROLL</span>
-          <div className="w-px h-10" style={{ background: DH.lime }} />
-        </motion.div>
-      </div>
-
-      {/* ── BODY ─────────────────────────────────────────── */}
-      <div className="relative max-w-7xl mx-auto px-6 md:px-12 py-24">
-
-        {/* back */}
-        <Link to="/projects"
-          className="inline-flex items-center gap-2 text-xs tracking-widest uppercase mb-20 opacity-50 hover:opacity-100 transition-opacity"
-          style={{ color: DH.lime }}>
-          <ArrowLeft className="w-3 h-3" /> All Projects
-        </Link>
-
-        {/* meta strip */}
-        <motion.div className="grid grid-cols-2 md:grid-cols-4 gap-px mb-24"
-          style={{ background: "#ffffff12" }}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-          {[
-            { label: "Client",   value: project.client     },
-            { label: "Category", value: project.category   },
-            { label: "Year",     value: project.date       },
-            { label: "Type",     value: project.tags[0]    },
-          ].map(({ label, value }) => (
-            <div key={label} className="p-5 group transition-colors duration-300"
-              style={{ background: DH.bgMid }}>
-              <p className="text-[9px] tracking-[0.35em] uppercase mb-1.5 opacity-40"
-                style={{ color: DH.lime }}>{label}</p>
-              <p className="text-sm font-semibold" style={{ color: DH.white }}>{value}</p>
-              {/* lime bottom border on hover */}
-              <div className="h-px w-0 group-hover:w-full transition-all duration-400 mt-2"
-                style={{ background: DH.lime }} />
-            </div>
-          ))}
-        </motion.div>
-
-        {/* overview */}
-        <div className="mb-24">
-          <Marker num="00" label="Overview" />
-          <p className="text-base md:text-lg leading-loose max-w-3xl whitespace-pre-line"
-            style={{ color: "#c0c0c0" }}>
-            {project.fullDescription}
-          </p>
-        </div>
-
-        {/* tags */}
-        <div className="flex flex-wrap gap-2 mb-24">
-          {project.tags.map((tag) => (
-            <motion.span key={tag}
-              className="px-3 py-1 text-[9px] tracking-[0.2em] uppercase font-bold border cursor-default"
-              style={{ borderColor: "#2a2a2a", color: DH.lime }}
-              whileHover={{ borderColor: DH.lime, boxShadow: `0 0 8px ${DH.lime}30`, scale: 1.04 }}>
-              {tag}
-            </motion.span>
-          ))}
-        </div>
-
-        {/* sections */}
-        {project.sections?.map((section, idx) => (
-          <motion.div key={idx} className="mb-24 md:mb-32 relative"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5 }}>
-
-            {/* decorative graffiti squiggle every other section */}
-            {idx % 2 === 0 && (
-              <div className="absolute -right-4 top-0 opacity-[0.06] hidden lg:block pointer-events-none">
-                <StreetTag color={idx % 4 === 0 ? DH.lime : DH.orange} opacity={1} />
-              </div>
-            )}
-
-            <Marker num={String(idx + 1).padStart(2, "0")} label={section.title} />
-
-            <h2 className="font-black uppercase leading-none mb-6"
-              style={{
-                fontFamily: "'Bebas Neue','Impact',sans-serif",
-                fontSize: "clamp(2rem,5vw,4rem)",
-                color: DH.white,
-              }}>
-              {section.title}
-            </h2>
-
-            <p className="text-[15px] leading-loose max-w-3xl whitespace-pre-line"
-              style={{ color: "#aaaaaa" }}>
-              {section.content}
-            </p>
-
-            {/* ── IMAGE GRID ────────────── */}
-            <ImgGrid images={section.images} title={section.title} />
-          </motion.div>
-        ))}
-
-        {/* gallery */}
-        {project.gallery && project.gallery.length > 0 && (
-          <div className="mb-24">
-            <Marker num="GL" label="Gallery" />
-
-            {/* spray-drip accent above gallery */}
-            <div className="flex gap-3 mb-6 opacity-40">
-              <SprayDrip color={DH.lime} size={28} />
-              <SprayDrip color={DH.orange} size={20} />
-              <SprayDrip color={DH.blue} size={24} />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {project.gallery.map((src, i) => (
-                <GalleryImg key={i} src={src} index={i} />
-              ))}
-            </div>
+      <main id="dh-main">
+        {/* ── Hero: Remotion brand intro ── */}
+        <section className="dh-hero" aria-labelledby="dh-title">
+          <div className={`dh-film ${tall ? "is-tall" : ""}`}>
+            <Player
+              component={DripHiveIntro}
+              inputProps={{ image: web(project.hero ?? project.image) }}
+              durationInFrames={INTRO_FRAMES}
+              fps={INTRO_FPS}
+              compositionWidth={tall ? 1080 : 1600}
+              compositionHeight={tall ? 1350 : 900}
+              style={{ width: "100%", height: "100%" }}
+              autoPlay={!reduced}
+              loop
+              initialFrame={reduced ? 110 : 0}
+              controls={false}
+              clickToPlay={false}
+              initiallyMuted
+              acknowledgeRemotionLicense
+            />
+            <span className="sr-only">Animated intro: lime paint drips down to reveal a DripHive campaign image, and the DripHive wordmark appears with the line "The pulse of street culture."</span>
           </div>
+          <div className="dh-intro">
+            <h1 id="dh-title" className="dh-title">DripHive</h1>
+            <p className="dh-lede">{project.description}</p>
+            <dl className="dh-tags">
+              {[["Client", project.client], ["Category", project.category], ["Year", project.date], ["Type", project.tags.join(", ")]].map(([k, v]) => (
+                <div key={k} className="dh-hangtag"><dt>{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ── Overview ── */}
+        <Block label="Overview">
+          <div className="dh-overview">
+            {paras(project.fullDescription).map((p, i) => <p key={i} className={i === 0 ? "dh-pull" : ""}>{p}</p>)}
+          </div>
+          <div className="dh-duo">
+            {(project.gallery ?? []).slice(2, 4).map((src, i, arr) => (
+              <DripImage key={src} src={web(src)} alt={`DripHive model poster ${i + 1}`} onOpen={() => open(arr.map((s, k) => ({ src: web(s), alt: `DripHive model poster ${k + 1}` })), i)} />
+            ))}
+          </div>
+        </Block>
+
+        {concept && (
+          <Block label={concept.title} title="Raw, loud and unapologetic.">
+            <div className="dh-columns">{paras(concept.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+          </Block>
         )}
 
-        {/* bottom divider with graffiti tag */}
-        <div className="flex items-center gap-4 mb-16 opacity-20">
-          <div className="h-px flex-1" style={{ background: DH.lime }} />
-          <StreetTag color={DH.lime} opacity={1} />
-          <div className="h-px flex-1" style={{ background: DH.orange }} />
-        </div>
+        {brand && (
+          <Block label={brand.title} title="Contrast is the system.">
+            <div className="dh-columns">{paras(brand.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+            <ul className="dh-stickers">
+              {brand.images.map((src, i) => {
+                const list = brand.images.map((s) => ({ src: web(s), alt: `DripHive ${label(s)}` }));
+                return <li key={src} style={{ ["--r" as string]: `${[-2.5, 1.8, -1.2][i % 3]}deg` }}><DripImage src={web(src)} alt={list[i].alt} onOpen={() => open(list, i)} sticker /></li>;
+              })}
+            </ul>
+          </Block>
+        )}
 
-        {/* CTA strip */}
-        <motion.div className="border-t pt-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-          style={{ borderColor: "#1a1a1a" }}
-          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
+        {explore && (
+          <Block label={explore.title} title="Push it, then pull it back.">
+            <div className="dh-columns">{paras(explore.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+            <div className="dh-stack">
+              {explore.images.map((src, i) => {
+                const list = explore.images.map((s, k) => ({ src: web(s), alt: `DripHive design exploration ${k + 1}` }));
+                return <DripImage key={src} src={web(src)} alt={list[i].alt} onOpen={() => open(list, i)} />;
+              })}
+            </div>
+          </Block>
+        )}
 
-          <div>
-            <p className="text-[10px] tracking-[0.35em] uppercase mb-2 opacity-40" style={{ color: DH.lime }}>
-              Next up
-            </p>
-            <h3 className="font-black uppercase"
-              style={{
-                fontFamily: "'Bebas Neue','Impact',sans-serif",
-                fontSize: "clamp(1.8rem,4vw,3rem)",
-                color: DH.white,
-              }}>
-              See more work
-            </h3>
-          </div>
+        {merch && (
+          <Block label={merch.title} title="Every piece is a statement." wide>
+            <div className="dh-columns">{paras(merch.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+            <Suspense fallback={<div className="dh-rack-stage" />}>
+              <MerchRack items={merchItems} onOpen={(i) => open(merchItems.map((m) => ({ src: m.src, alt: `DripHive ${m.name}` })), i)} />
+            </Suspense>
+          </Block>
+        )}
 
-          <Link to="/projects"
-            className="inline-flex items-center gap-3 px-6 py-3 text-xs font-bold tracking-[0.2em] uppercase transition-all hover:gap-4"
-            style={{ background: DH.lime, color: DH.black }}>
-            All Projects <ExternalLink className="w-3 h-3" />
-          </Link>
-        </motion.div>
-      </div>
+        {social && (
+          <Block label={social.title} title="Made to stop the scroll.">
+            <div className="dh-social">
+              <div className="dh-columns">{paras(social.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+              <div className="dh-phone" aria-label="Social posts in a phone feed">
+                <div className="dh-phone-notch" aria-hidden />
+                <div className="dh-feed">
+                  <ul className={reduced ? "" : "is-rolling"}>
+                    {[...social.images, ...social.images].map((src, i) => {
+                      const k = i % social.images.length;
+                      const list = social.images.map((s, j) => ({ src: web(s), alt: `DripHive social post ${j + 1}` }));
+                      return (
+                        <li key={i} aria-hidden={i >= social.images.length ? true : undefined}>
+                          <span className="dh-post-head" aria-hidden><i />driphive</span>
+                          <button type="button" tabIndex={i >= social.images.length ? -1 : 0} onClick={() => open(list, k)} aria-label={`Open ${list[k].alt}`}>
+                            <img src={web(src)} alt="" loading="lazy" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </Block>
+        )}
 
-      <Footer />
-    </main>
+        {site && <Block label={site.title} title="The same voice, on screen." wide><Browser screens={screens} intro={paras(site.content)} onOpen={(i) => open(screens.map((s) => ({ src: s.src, alt: `DripHive website, ${s.name} page` })), i)} /></Block>}
+
+        {mock && (
+          <Block label={mock.title} title="Out on the street." wide>
+            <div className="dh-columns">{paras(mock.content).map((p, i) => <p key={i}>{p}</p>)}</div>
+            <div className="dh-street">
+              {[...mock.images, "/images/projects/driphive/ad-banner-skateboard.webp"].map((src, i, arr) => {
+                const list = arr.map((s) => ({ src: web(s), alt: `DripHive ${label(s)}` }));
+                return <DripImage key={src} src={web(src)} alt={list[i].alt} onOpen={() => open(list, i)} className={i === 0 ? "is-big" : ""} />;
+              })}
+            </div>
+          </Block>
+        )}
+
+        {end && (
+          <Block label={end.title}>
+            <div className="dh-outro">{paras(end.content).map((p, i) => <p key={i} className={i === 0 ? "dh-pull" : ""}>{p}</p>)}</div>
+            {next && (
+              <Link to={`/projects/${next.id}`} className="dh-next">
+                <span><small>Next project</small><b>{next.title}</b><em>{next.description}</em></span>
+                <img src={next.image} alt="" loading="lazy" />
+              </Link>
+            )}
+          </Block>
+        )}
+      </main>
+      <HomeFooter />
+
+      <Lightbox box={box} setBox={setBox} />
+      <div className="nt-grain" aria-hidden />
+    </div>
   );
 };
+
+/** "Logos.webp" → "logos" */
+function label(src: string) {
+  return src.split("/").pop()!.replace(/\.[a-z]+$/i, "").replace(/[-_]/g, " ").toLowerCase();
+}
+
+/* ── A section with a dripping label ─────────────────────────── */
+function Block({ label, title, children, wide }: { label: string; title?: string; children: ReactNode; wide?: boolean }) {
+  const id = `dh-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return (
+    <section className={`dh-block ${wide ? "is-wide" : ""}`} aria-labelledby={id}>
+      <div className="dh-wrap">
+        <div className="dh-block-head">
+          <h2 id={id} className="dh-label">{label}</h2>
+          <svg className="dh-drips" viewBox="0 0 120 40" aria-hidden focusable="false">
+            {[8, 30, 52, 77, 101].map((x, i) => (
+              <motion.path
+                key={x}
+                d={`M${x - 4} 0 L${x + 4} 0 L${x + 3} ${12 + (i % 3) * 7} A4 4 0 1 1 ${x - 3} ${12 + (i % 3) * 7} Z`}
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, amount: 1 }}
+                transition={{ duration: 0.9, delay: i * 0.08, ease: [0.5, 0, 0.75, 0] }}
+                style={{ transformOrigin: "50% 0" }}
+              />
+            ))}
+          </svg>
+          {title && <p className="dh-head">{title}</p>}
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/* ── An image that drips lime paint on hover (the homepage card effect) ── */
+function DripImage({ src, alt, onOpen, sticker, className = "" }: { src: string; alt: string; onOpen: () => void; sticker?: boolean; className?: string }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const fx = useRef<CardFx | null>(null);
+  useEffect(() => {
+    const c = cv.current;
+    if (!c || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { fx.current = new CardFx(c, "drips", DH.lime); fx.current.resize(); } catch { /* no canvas */ }
+    const ro = new ResizeObserver(() => fx.current?.resize());
+    ro.observe(c);
+    return () => { ro.disconnect(); fx.current?.destroy(); };
+  }, []);
+  const pos = (e: React.PointerEvent) => { const b = cv.current!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] as const; };
+  return (
+    <button
+      type="button"
+      className={`dh-img ${sticker ? "is-sticker" : ""} ${className}`}
+      onClick={onOpen}
+      aria-label={`Open ${alt}`}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") fx.current?.enter(...pos(e)); }}
+      onPointerMove={(e) => { if (e.pointerType === "mouse") fx.current?.move(...pos(e)); }}
+      onPointerLeave={() => fx.current?.leave()}
+    >
+      <img src={src} alt="" loading="lazy" decoding="async" />
+      <canvas ref={cv} aria-hidden />
+    </button>
+  );
+}
+
+/* ── Website screens in a browser window with tabs ── */
+function Browser({ screens, intro, onOpen }: { screens: { src: string; name: string }[]; intro: string[]; onOpen: (i: number) => void }) {
+  const [tab, setTab] = useState(0);
+  return (
+    <div className="dh-site">
+      <div className="dh-columns">{intro.map((p, i) => <p key={i}>{p}</p>)}</div>
+      <div className="dh-browser">
+        <div className="dh-browser-top">
+          <span className="dh-dots" aria-hidden><i /><i /><i /></span>
+          <div className="dh-browser-tabs" role="tablist" aria-label="Website pages">
+            {screens.map((s, i) => (
+              <button key={s.src} type="button" role="tab" id={`dh-tab-${i}`} aria-selected={tab === i} aria-controls="dh-screen" tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
+                onKeyDown={(e) => {
+                  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+                  if (d) { e.preventDefault(); const n = (i + d + screens.length) % screens.length; setTab(n); document.getElementById(`dh-tab-${n}`)?.focus(); }
+                }}>
+                {s.name}
+              </button>
+            ))}
+          </div>
+          <span className="dh-url" aria-hidden>driphive.com/{tab === 0 ? "" : screens[tab].name.toLowerCase()}</span>
+        </div>
+        <div id="dh-screen" role="tabpanel" aria-labelledby={`dh-tab-${tab}`} className="dh-screen">
+          <button type="button" onClick={() => onOpen(tab)} aria-label={`Open the ${screens[tab].name} page full size`}>
+            <motion.img key={screens[tab].src} src={screens[tab].src} alt="" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Lightbox ── */
+function Lightbox({ box, setBox }: { box: { list: Shot[]; i: number } | null; setBox: (b: { list: Shot[]; i: number } | null) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const from = useRef<Element | null>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (box && !d.open) { from.current = document.activeElement; d.showModal(); }
+    if (!box && d.open) d.close();
+  }, [box]);
+  const close = () => { setBox(null); (from.current as HTMLElement | null)?.focus(); };
+  const step = (k: number) => box && setBox({ list: box.list, i: (box.i + k + box.list.length) % box.list.length });
+  const cur = box?.list[box.i];
+  return (
+    <dialog ref={ref} className="dh-box" aria-label={cur?.alt ?? "Image"} onClose={close}
+      onClick={(e) => { if (e.target === ref.current) close(); }}
+      onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>
+      {cur && <img src={cur.src} alt={cur.alt} />}
+      <div className="dh-box-ctl">
+        {box && box.list.length > 1 && <span className="dh-box-count">{box.i + 1} / {box.list.length}</span>}
+        {box && box.list.length > 1 && <button type="button" className="nt-iconbtn" onClick={() => step(-1)} aria-label="Previous image"><ChevronLeft className="h-5 w-5" aria-hidden /></button>}
+        {box && box.list.length > 1 && <button type="button" className="nt-iconbtn" onClick={() => step(1)} aria-label="Next image"><ChevronRight className="h-5 w-5" aria-hidden /></button>}
+        <button type="button" className="nt-iconbtn" onClick={close} aria-label="Close" autoFocus><X className="h-5 w-5" aria-hidden /></button>
+      </div>
+    </dialog>
+  );
+}
+
+export default DripHiveProject;

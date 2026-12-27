@@ -15,6 +15,9 @@ export const HomePage = () => {
   useSmoothScroll();
   // Lets shared, fixed elements (like the back-to-top button) match the night theme.
   useEffect(() => {
+    // Arriving from another page with a #section in the link: scroll to it once laid out.
+    const id = window.location.hash.slice(1);
+    if (id) window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 120);
     document.body.classList.add("is-night");
     return () => document.body.classList.remove("is-night");
   }, []);

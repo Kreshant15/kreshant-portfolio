@@ -83,14 +83,14 @@
 }
 .sk.lights-on .sk-lamp { opacity: 0; }
 
-/* Pixel me on the desk */
-.sk-me { position: absolute; z-index: 4; right: calc(max(24px, 5vw) + 70px); top: 40px; }
-.sk-me-say {
-  position: absolute; right: 70%; top: 40%; width: max-content; max-width: 240px; margin: 0 0 -10px; padding: 9px 13px;
-  border-radius: 14px 14px 4px 14px; background: var(--moon); color: var(--night-950); font-size: 14px; font-weight: 600;
-  opacity: 0; translate: 0 6px; transition: opacity 0.25s, translate 0.25s; pointer-events: none;
+/* Short notes after tidying, scattering, lights */
+.sk-toast {
+  position: fixed; left: 50%; bottom: 76px; z-index: 21; margin: 0; padding: 7px 14px; translate: -50% 8px; border-radius: 999px;
+  background: var(--moon); color: var(--night-950); font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, translate 0.25s;
 }
-.sk-me-say.is-on { opacity: 1; translate: 0 0; }
+.sk-toast.is-on { opacity: 1; translate: -50% 0; }
+.sk-toast:empty { display: none; }
 
 /* Tools: a pencil case pinned to the bottom of the screen */
 .sk-tools {

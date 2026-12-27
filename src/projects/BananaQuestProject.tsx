@@ -172,7 +172,7 @@ const JungleLabel = ({ num, label }: { num: string; label: string }) => (
     </div>
     <span
       className="text-sm font-black uppercase tracking-widest"
-      style={{ color: BQ.banana, fontFamily: "'Fredoka One', 'Nunito', cursive" }}
+      style={{ color: BQ.banana, fontFamily: "'Fredoka', 'Nunito', cursive" }}
     >
       {label}
     </span>
@@ -261,7 +261,7 @@ const ScreenCard = ({ src, label, index }: { src: string; label: string; index: 
           >
             <span
               className="text-[10px] font-black uppercase tracking-widest"
-              style={{ color: BQ.banana, fontFamily: "'Fredoka One', cursive" }}
+              style={{ color: BQ.banana, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
               {label}
             </span>
@@ -332,7 +332,7 @@ export const BananaQuestProject = () => {
           {/* Category */}
           <p
             className="text-[10px] tracking-[0.4em] uppercase mb-4 font-bold"
-            style={{ color: BQ.green, fontFamily: "'Fredoka One', cursive" }}
+            style={{ color: BQ.green, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
           >
             UI Design · Game Design · Figma Prototype
           </p>
@@ -345,7 +345,7 @@ export const BananaQuestProject = () => {
             <h1
               className="text-[clamp(2.5rem,10vw,6rem)] font-black leading-none"
               style={{
-                fontFamily: "'Fredoka One', 'Nunito', cursive",
+                fontFamily: "'Fredoka', 'Nunito', cursive",
                 color: BQ.banana,
                 textShadow: `3px 3px 0 #5A3010, -1px -1px 0 #8B5E2A`,
                 WebkitTextStroke: "1px #5A3010",
@@ -355,7 +355,7 @@ export const BananaQuestProject = () => {
             </h1>
             <p
               className="text-base font-black uppercase tracking-widest mt-1"
-              style={{ color: BQ.cream, fontFamily: "'Fredoka One', cursive" }}
+              style={{ color: BQ.cream, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
               ABC FUN
             </p>
@@ -399,7 +399,7 @@ export const BananaQuestProject = () => {
         <Link
           to="/projects"
           className="inline-flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase mb-16 opacity-50 hover:opacity-100 transition-opacity"
-          style={{ color: BQ.banana, fontFamily: "'Fredoka One', cursive" }}
+          style={{ color: BQ.banana, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
         >
           <ArrowLeft className="w-3 h-3" /> All Projects
         </Link>
@@ -446,7 +446,7 @@ export const BananaQuestProject = () => {
             <span
               key={tag}
               className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-black"
-              style={{ background: BQ.banana + "25", color: BQ.banana, fontFamily: "'Fredoka One', cursive" }}
+              style={{ background: BQ.banana + "25", color: BQ.banana, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
               {tag}
             </span>
@@ -466,7 +466,7 @@ export const BananaQuestProject = () => {
             <JungleLabel num={String(idx + 1)} label={section.title} />
             <h2
               className="text-[clamp(1.8rem,4vw,3rem)] font-black leading-tight mb-5"
-              style={{ fontFamily: "'Fredoka One', 'Nunito', cursive", color: BQ.banana }}
+              style={{ fontFamily: "'Fredoka', 'Nunito', cursive", color: BQ.banana }}
             >
               {section.title}
             </h2>
@@ -485,7 +485,7 @@ export const BananaQuestProject = () => {
           <JungleLabel num="★" label="All Screens" />
           <h2
             className="text-2xl font-black mb-8"
-            style={{ fontFamily: "'Fredoka One', cursive", color: BQ.banana }}
+            style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif", color: BQ.banana }}
           >
             The Complete Game 🎮
           </h2>
@@ -507,7 +507,7 @@ export const BananaQuestProject = () => {
             <div className="text-5xl mb-4">🐒🍌</div>
             <h3
               className="text-2xl font-black mb-2"
-              style={{ fontFamily: "'Fredoka One', cursive", color: BQ.banana }}
+              style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif", color: BQ.banana }}
             >
               Try the Prototype!
             </h3>
@@ -522,7 +522,7 @@ export const BananaQuestProject = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-6 py-3 rounded-full border-2 border-black font-black text-sm transition-transform hover:scale-105 shadow-[3px_3px_0px_#1A0F00]"
-              style={{ background: BQ.green, color: BQ.white, fontFamily: "'Fredoka One', cursive" }}
+              style={{ background: BQ.green, color: BQ.white, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
               Open in Figma <ExternalLink className="w-4 h-4" />
             </a>
@@ -540,13 +540,13 @@ export const BananaQuestProject = () => {
           <div>
             <p
               className="text-[10px] tracking-widest uppercase mb-2 font-black opacity-40"
-              style={{ color: BQ.banana, fontFamily: "'Fredoka One', cursive" }}
+              style={{ color: BQ.banana, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
               More Adventures →
             </p>
             <h3
               className="text-3xl font-black"
-              style={{ fontFamily: "'Fredoka One', cursive", color: BQ.banana }}
+              style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif", color: BQ.banana }}
             >
               All Projects 🗺️
             </h3>
@@ -554,7 +554,7 @@ export const BananaQuestProject = () => {
           <Link
             to="/projects"
             className="inline-flex items-center gap-3 px-6 py-3 rounded-full border-2 border-black font-black text-sm shadow-[3px_3px_0px_#1A0F00] transition-transform hover:-translate-y-0.5"
-            style={{ background: BQ.banana, color: BQ.dark, fontFamily: "'Fredoka One', cursive" }}
+            style={{ background: BQ.banana, color: BQ.dark, fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
           >
             <ArrowLeft className="w-4 h-4" /> Back to Projects
           </Link>

@@ -55,10 +55,9 @@ const ComicBubbles = () => {
             </svg>
             <span className="relative z-10 font-black text-center leading-none"
               style={{
-                fontFamily: "'Bangers','Impact',cursive",
+                fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em",
                 fontSize: b.size * 0.28,
                 color: VX.dark,
-                letterSpacing: "0.05em",
                 marginBottom: 8,
               }}>
               {b.text}
@@ -94,11 +93,11 @@ const SpeedLines = ({ color = VX.yellow, opacity = 0.12 }: { color?: string; opa
 const PanelLabel = ({ num, title, color }: { num: string; title: string; color: string }) => (
   <div className="flex items-center gap-3 mb-6">
     <span className="w-10 h-10 flex items-center justify-center text-sm font-black rounded-full border-2 border-black text-white shrink-0"
-      style={{ background: color, fontFamily: "'Bangers','Impact',cursive" }}>
+      style={{ background: color, fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em" }}>
       {num}
     </span>
     <span className="font-black tracking-[0.2em] uppercase shrink-0"
-      style={{ fontFamily: "'Bangers',cursive", fontSize: "1rem", color: VX.dark }}>
+      style={{ fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em", fontSize: "1rem", color: VX.dark }}>
       {title}
     </span>
     {/* dotted connector */}
@@ -247,11 +246,10 @@ export const VexelsProject = () => {
           <div className="relative mb-6">
             <h1 className="font-black uppercase leading-none tracking-tight"
               style={{
-                fontFamily: "'Bangers','Impact',cursive",
+                fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em",
                 fontSize: "clamp(4.5rem,16vw,13rem)",
                 WebkitTextStroke: "3px #231400",
                 color: VX.red,
-                letterSpacing: "0.04em",
               }}>
               VEX<span style={{ color: VX.blue }}>EL</span>
             </h1>
@@ -378,11 +376,10 @@ export const VexelsProject = () => {
 
               <h2 className="font-black uppercase leading-none mb-5"
                 style={{
-                  fontFamily: "'Bangers',cursive",
+                  fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em",
                   fontSize: "clamp(2rem,5vw,3.5rem)",
                   color: accent,
                   WebkitTextStroke: "1.5px #231400",
-                  letterSpacing: "0.05em",
                 }}>
                 {section.title}
               </h2>
@@ -432,11 +429,10 @@ export const VexelsProject = () => {
             </p>
             <h3 className="font-black uppercase"
               style={{
-                fontFamily: "'Bangers',cursive",
+                fontFamily: "'Bangers', 'Impact', sans-serif", fontWeight: 400, letterSpacing: "0.03em",
                 fontSize: "clamp(2rem,4vw,3rem)",
                 color: VX.dark,
                 WebkitTextStroke: "1px #231400",
-                letterSpacing: "0.05em",
               }}>
               See all projects
             </h3>

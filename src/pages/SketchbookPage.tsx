@@ -12,7 +12,6 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, Eraser, LayoutGrid, Pencil, Shuffle, X } from "lucide-react";
 import { ARTWORKS, largeOf, thumbOf, type Artwork } from "../data/sketchbook";
 import { paintDesk } from "../components/sketchbook/deskArt";
-import { MiniMe } from "../components/home/MiniMe";
 import { rng } from "../components/home/nightScene";
 
 const FILTERS = [
@@ -24,12 +23,6 @@ const FILTERS = [
 ];
 const INK = ["#2b2a30", "#f4c25a", "#e9a8c0", "#9fe0d0"];
 const TAPE = ["#f4c25a99", "#9fe0d099", "#e9a8c099", "#c2b6f299"];
-const LINES = [
-  "Welcome to my desk. Mind the mess.",
-  "Most of these were drawn way past midnight.",
-  "Go on, pick one up.",
-  "Double-click a drawing to look closer.",
-];
 
 type Body = { x: number; y: number; r: number; vx: number; vy: number; vr: number; tx?: number; ty?: number; tr?: number; z: number };
 
@@ -52,7 +45,6 @@ export default function SketchbookPage() {
   const [open, setOpen] = useState<number | null>(null);
   const [say, setSay] = useState("");
   const [deskH, setDeskH] = useState(900);
-  const lineIdx = useRef(0);
   const sayTimer = useRef<number | undefined>(undefined);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
@@ -79,9 +71,8 @@ export default function SketchbookPage() {
   const talk = useCallback((text: string) => {
     setSay(text);
     window.clearTimeout(sayTimer.current);
-    sayTimer.current = window.setTimeout(() => setSay(""), 3200);
+    sayTimer.current = window.setTimeout(() => setSay(""), 2000);
   }, []);
-  useEffect(() => { const t = window.setTimeout(() => talk(LINES[0]), 1200); return () => window.clearTimeout(t); }, [talk]);
 
   /* ── Layout helpers ─────────────────────────────────────────── */
   const gridTargets = useCallback((indices: number[]) => {
@@ -214,13 +205,13 @@ export default function SketchbookPage() {
   const tidy = () => {
     const { out } = gridTargets(shown.map(({ i }) => i));
     out.forEach((t, i) => { const b = bodies.current[i]; b.tx = t.x; b.ty = t.y; b.tr = t.r; });
-    talk("Ahh, so much better.");
+    talk("All tidy.");
     wake();
   };
   const scatter = () => {
     const t = scatterTargets(Math.floor(Math.random() * 1e6));
     bodies.current.forEach((b, i) => { b.tx = t[i].x; b.ty = t[i].y; b.tr = t[i].r; b.z = 1 + Math.floor(Math.random() * 40); });
-    talk("Whoosh! Back to normal, then.");
+    talk("Whoosh!");
     wake();
   };
 
@@ -306,7 +297,6 @@ export default function SketchbookPage() {
   const openArt = (i: number, from: HTMLElement) => {
     returnTo.current = from;
     setOpen(i);
-    talk(ARTWORKS[i].caption ? "Ooh, that one." : "Ah, I remember drawing this.");
   };
   useEffect(() => {
     const d = dialogRef.current;
@@ -342,7 +332,7 @@ export default function SketchbookPage() {
       </header>
 
       {mode === "desk" && !reduced && (
-        <button type="button" className="sk-chain" onClick={() => { setLightsOn((v) => !v); talk(lightsOn ? "Cosy lamp light it is." : "Lights on! Now you can see everything."); }} aria-pressed={lightsOn}>
+        <button type="button" className="sk-chain" onClick={() => { setLightsOn((v) => !v); talk(lightsOn ? "Back to lamp light." : "Lights on."); }} aria-pressed={lightsOn}>
           <span className="sk-chain-cord" aria-hidden />
           <span className="sk-chain-bead" aria-hidden />
           <span className="sk-chain-label font-hand">{lightsOn ? "Lamp only" : "Lights on"}</span>
@@ -400,13 +390,6 @@ export default function SketchbookPage() {
           ))}
         </ul>
 
-        {mode === "desk" && (
-          <div className="sk-me">
-            <MiniMe scale={2} jar={open === null ? 1 : 5} mood={say ? "happy" : "idle"} label="Pixel Kreshant. Press for a tip." onPoke={() => talk(LINES[++lineIdx.current % LINES.length])} />
-            <p className={`sk-me-say ${say ? "is-on" : ""}`} aria-live="polite">{say}</p>
-          </div>
-        )}
-
         {mode === "desk" && <div ref={lampRef} className="sk-lamp" aria-hidden />}
       </main>
 
@@ -437,6 +420,8 @@ export default function SketchbookPage() {
           </div>
         )}
       </aside>
+
+      <p className={`sk-toast ${say ? "is-on" : ""}`} role="status" aria-live="polite">{say}</p>
 
       <dialog
         ref={dialogRef}
