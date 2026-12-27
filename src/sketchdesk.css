@@ -1,0 +1,162 @@
+/* ─────────────────────────────────────────────────────────────────
+   SKETCHBOOK — "Kreshant's desk, after dark"
+   Walnut desk at night, a lamp that follows the pointer, drawings as
+   taped paper you can toss around. Shares the night palette.
+───────────────────────────────────────────────────────────────── */
+.sk { position: relative; min-height: 100svh; color: var(--mist); background: #1d1420; overflow-x: clip; }
+.sk :focus-visible { outline: 2px solid var(--saffron); outline-offset: 3px; border-radius: 6px; }
+.sk .nt-grain { opacity: 0.06; }
+
+/* Header sits on the desk, top left */
+.sk-head { position: absolute; left: max(20px, 4vw); top: 24px; z-index: 6; max-width: 560px; pointer-events: none; }
+.sk-head > * { pointer-events: auto; }
+.sk-back {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  color: var(--moon); font-size: 14px; font-weight: 600; text-decoration: none;
+  background: rgba(14, 19, 54, 0.6); box-shadow: inset 0 0 0 1px var(--night-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color 0.2s, translate 0.25s;
+}
+.sk-back:hover { background: rgba(14, 19, 54, 0.9); }
+.sk-back:hover svg { animation: sk-nudge 0.6s ease; }
+@keyframes sk-nudge { 40% { translate: -5px 0; } }
+.sk-title {
+  margin: 18px 0 0; font: 600 clamp(54px, 8vw, 120px)/0.9 var(--font-clash); letter-spacing: -0.035em; color: var(--moon);
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+.sk-sub { margin: 10px 0 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; color: #f3e6cf; max-width: 30ch; }
+.sk-count { margin: 10px 0 0; font-size: 13px; color: var(--saffron-soft); }
+
+/* Lamp pull-chain, top right */
+.sk-chain {
+  position: absolute; right: max(24px, 5vw); top: 0; z-index: 7; display: flex; flex-direction: column; align-items: center;
+  padding: 0 8px 8px; border: 0; background: none; color: var(--moon); cursor: pointer;
+}
+.sk-chain-cord { width: 2px; height: 90px; background: repeating-linear-gradient(#c9b9a0 0 4px, #8b7d68 4px 6px); transition: height 0.25s cubic-bezier(0.34, 1.6, 0.5, 1); }
+.sk-chain-bead { width: 14px; height: 18px; border-radius: 40%; background: radial-gradient(circle at 35% 30%, #fff3c8, #e0a93a 70%); box-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
+.sk-chain-label { margin-top: 6px; font-size: 20px; white-space: nowrap; }
+.sk-chain:hover .sk-chain-cord { height: 100px; }
+.sk-chain:active .sk-chain-cord { height: 120px; }
+
+/* The desk */
+.sk-desk { position: relative; z-index: 1; width: 100%; outline: none; }
+.sk-wood, .sk-doodle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sk-wood { z-index: 0; }
+.sk-doodle { z-index: 1; pointer-events: none; }
+.sk.is-doodling .sk-doodle { pointer-events: auto; cursor: crosshair; }
+.sk.is-doodling .sk-card { pointer-events: none; }
+.sk-note {
+  position: absolute; z-index: 1; right: 12%; top: 34%; padding: 16px 18px 20px; width: 170px; rotate: 4deg;
+  font-size: 22px; line-height: 1.1; color: #3a2a1a; background: #f4d77a; box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.6);
+}
+.sk-note::before { content: ""; position: absolute; left: 30%; top: -10px; width: 40%; height: 18px; background: rgba(255, 255, 255, 0.35); rotate: -3deg; }
+.sk-cards { position: relative; z-index: 2; margin: 0; padding: 0; list-style: none; isolation: isolate; }
+.is-desk .sk-cards { position: absolute; inset: 0; }
+.is-desk .sk-cards li { position: absolute; left: 0; top: 0; }
+
+/* A drawing: taped paper with a soft shadow */
+.sk-card {
+  position: relative; display: block; padding: 8px 8px 0; border: 0; border-radius: 2px;
+  background: #fbf6ec; color: #2a2350; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25), 0 14px 24px -10px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.25s, opacity 0.4s, filter 0.4s, scale 0.25s;
+  will-change: transform;
+}
+.is-desk .sk-card { position: absolute; left: 0; top: 0; }
+.sk-card::before {
+  content: ""; position: absolute; left: 50%; top: -9px; width: 44%; height: 20px; translate: -50% 0; rotate: -3deg;
+  background: var(--tape); mix-blend-mode: normal; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.sk-card img { display: block; width: 100%; height: auto; pointer-events: none; }
+.sk-card-label { display: block; padding: 6px 2px 8px; font-size: 19px; line-height: 1.1; text-align: left; }
+.sk-card:hover { box-shadow: 0 6px 8px rgba(0, 0, 0, 0.25), 0 26px 36px -12px rgba(0, 0, 0, 0.6); }
+.sk-card.is-lifted { cursor: grabbing; scale: 1.06; box-shadow: 0 10px 14px rgba(0, 0, 0, 0.25), 0 44px 50px -16px rgba(0, 0, 0, 0.7); }
+.sk-card.is-away { opacity: 0.12; filter: grayscale(1); pointer-events: none; }
+
+/* The lamp: darkness everywhere except a warm pool of light */
+.sk-lamp {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(circle at var(--lx, 50%) var(--ly, 30%), rgba(255, 196, 110, 0.16) 0, rgba(255, 196, 110, 0.06) 220px, transparent 380px),
+    radial-gradient(circle at var(--lx, 50%) var(--ly, 30%), transparent 0, transparent 160px, rgba(6, 6, 22, 0.55) 360px, rgba(6, 6, 22, 0.86) 640px);
+  transition: opacity 0.6s;
+}
+.sk.lights-on .sk-lamp { opacity: 0; }
+
+/* Pixel me on the desk */
+.sk-me { position: absolute; z-index: 4; right: calc(max(24px, 5vw) + 70px); top: 40px; }
+.sk-me-say {
+  position: absolute; right: 70%; top: 40%; width: max-content; max-width: 240px; margin: 0 0 -10px; padding: 9px 13px;
+  border-radius: 14px 14px 4px 14px; background: var(--moon); color: var(--night-950); font-size: 14px; font-weight: 600;
+  opacity: 0; translate: 0 6px; transition: opacity 0.25s, translate 0.25s; pointer-events: none;
+}
+.sk-me-say.is-on { opacity: 1; translate: 0 0; }
+
+/* Tools: a pencil case pinned to the bottom of the screen */
+.sk-tools {
+  position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  width: max-content; max-width: calc(100% - 16px); padding: 6px; border-radius: 18px;
+  background: rgba(14, 19, 54, 0.88); box-shadow: inset 0 0 0 1px var(--night-line), 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.sk-tabs, .sk-actions, .sk-inks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sk-actions { padding-left: 6px; border-left: 1px solid var(--night-line); }
+.sk-tab, .sk-tool {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 13px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--mist); font: 600 14px var(--font-sans); cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, translate 0.2s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.sk-tab:hover, .sk-tool:hover { color: var(--moon); background: rgba(246, 236, 216, 0.08); translate: 0 -2px; }
+/* Selected tab looks like a pencil-tab bookmark */
+.sk-tab[aria-pressed="true"] { color: var(--night-950); background: var(--saffron); }
+.sk-tab[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -5px; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--saffron); border-bottom: 0; }
+.sk-tool[aria-pressed="true"] { color: var(--night-950); background: var(--moon); }
+.sk-tool:hover .lucide-shuffle { animation: sk-shake 0.5s ease; }
+.sk-tool:hover .lucide-layout-grid { animation: sk-pop 0.5s ease; }
+.sk-tool:hover .lucide-pencil { animation: sk-scribble 0.6s ease; }
+@keyframes sk-shake { 25% { rotate: -14deg; } 50% { rotate: 12deg; } 75% { rotate: -6deg; } }
+@keyframes sk-pop { 40% { scale: 1.3; } }
+@keyframes sk-scribble { 25% { translate: -2px 2px; } 50% { translate: 2px -1px; } 75% { translate: -1px 1px; } }
+.sk-tool-icon { padding: 8px 10px; }
+.sk-ink { width: 24px; height: 24px; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); transition: scale 0.2s; }
+.sk-ink[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--night-950), 0 0 0 4px var(--moon); }
+.sk-ink:hover { scale: 1.15; }
+
+/* Viewer */
+.sk-viewer { margin: auto; max-width: min(94vw, 980px); max-height: 96svh; padding: 0; border: 0; background: transparent; overflow: visible; }
+.sk-viewer::backdrop { background: rgba(10, 6, 14, 0.9); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sk-viewer[open] .sk-viewer-paper { animation: sk-lift 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes sk-lift { from { opacity: 0; translate: 0 30px; rotate: -4deg; scale: 0.94; } }
+.sk-viewer-paper {
+  position: relative; display: grid; grid-template-columns: auto minmax(220px, 300px); gap: 24px; align-items: end; margin: 0;
+  padding: 16px; background: #fbf6ec; color: #2a2350; rotate: -1deg; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+.sk-viewer-tape { position: absolute; left: 24%; top: -14px; width: 120px; height: 28px; background: color-mix(in srgb, var(--accent) 60%, transparent); rotate: -4deg; }
+.sk-viewer-paper img { max-width: 100%; max-height: calc(96svh - 120px); width: auto; height: auto; }
+.sk-viewer-paper figcaption { display: grid; gap: 8px; padding-bottom: 8px; }
+.sk-viewer-title { font: 600 clamp(28px, 3vw, 40px)/1 var(--font-clash); letter-spacing: -0.02em; }
+.sk-viewer-meta { font-size: 14px; color: #6a5f8a; }
+.sk-viewer-note { font-size: 26px; line-height: 1.15; color: #3a2a1a; }
+.sk-viewer-ctl { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; color: var(--moon); }
+@media (max-width: 760px) {
+  .sk-viewer-paper { grid-template-columns: 1fr; gap: 10px; padding: 10px; rotate: 0deg; }
+  .sk-viewer-paper img { max-height: 62svh; margin: 0 auto; }
+  .sk-viewer-note { font-size: 22px; }
+}
+
+/* Collage (phones and touch screens) */
+.is-collage .sk-head { position: relative; left: auto; top: auto; padding: 24px 20px 10px; }
+.is-collage .sk-desk { padding: 20px 16px 120px; background:
+  repeating-linear-gradient(90deg, #2b1e27 0 140px, #241921 140px 142px, #30212b 142px 280px); }
+.is-collage .sk-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+.is-collage .sk-cards li:nth-child(even) { margin-top: 26px; }
+.is-collage .sk-card { width: 100% !important; transform: none !important; z-index: auto !important; cursor: zoom-in; touch-action: auto; }
+.is-collage .sk-card.is-away { display: none; }
+.is-collage .sk-tools { bottom: 10px; }
+.is-collage .sk-tab { min-height: 38px; padding: 7px 10px; font-size: 13px; }
+@media (min-width: 761px) { .is-collage .sk-cards { grid-template-columns: repeat(3, 1fr); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-card, .sk-tab, .sk-tool, .sk-chain-cord { transition: none; }
+  .sk-viewer[open] .sk-viewer-paper { animation: none; }
+}

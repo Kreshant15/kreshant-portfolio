@@ -433,3 +433,84 @@ html.lenis, html.lenis body { height: auto; }
 }
 .nt-walker-say.is-on { opacity: 1; }
 @media (max-width: 900px) { .nt-ridgebox { height: 120px; } .nt-flags { height: 110px; top: 12px; } }
+
+/* ── Button hover effects ──────────────────────────────────────── */
+/* Primary (saffron): a sheen sweeps across, lift, squash on press */
+.nt-btn { position: relative; overflow: hidden; isolation: isolate; }
+.nt-btn-primary::after {
+  content: ""; position: absolute; inset: -2px auto -2px -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: skewX(-18deg);
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nt-btn-primary { box-shadow: 0 0 0 0 rgba(244, 185, 66, 0); transition: background-color 0.2s, box-shadow 0.3s, translate 0.25s cubic-bezier(0.34, 1.5, 0.5, 1), scale 0.15s; }
+.nt-btn-primary:hover, .nt-btn-primary:focus-visible { translate: 0 -2px; box-shadow: 0 10px 26px -10px rgba(244, 185, 66, 0.75), 0 0 0 5px rgba(244, 185, 66, 0.14); }
+.nt-btn-primary:hover::after, .nt-btn-primary:focus-visible::after { left: 120%; }
+.nt-btn-primary:active { scale: 0.96 1.02; translate: 0 1px; }
+
+/* Ghost: cream fills up from the bottom, text turns dark */
+.nt-btn-ghost::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--moon); border-radius: inherit;
+  transform: translateY(101%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nt-btn-ghost:hover, .nt-btn-ghost:focus-visible { color: var(--night-950); background: transparent; box-shadow: inset 0 0 0 1.5px var(--moon); }
+.nt-btn-ghost:hover::before, .nt-btn-ghost:focus-visible::before { transform: translateY(0); }
+
+/* Icons inside buttons move with intent */
+.nt-btn svg { transition: translate 0.3s cubic-bezier(0.34, 1.5, 0.5, 1), rotate 0.3s; }
+.nt-btn:hover .lucide-download, .nt-btn:focus-visible .lucide-download { animation: nt-drop 0.7s ease; }
+@keyframes nt-drop { 0% { translate: 0 0; } 35% { translate: 0 4px; } 55% { translate: 0 -2px; } 100% { translate: 0 0; } }
+.nt-btn:hover .lucide-send, .nt-btn:focus-visible .lucide-send { translate: 3px -3px; rotate: 8deg; }
+.nt-btn:hover .lucide-instagram, .nt-btn:focus-visible .lucide-instagram { rotate: -12deg; scale: 1.12; }
+
+/* Text links: underline retracts then redraws; the arrow flies out and back */
+.nt-textlink { position: relative; text-decoration: none; padding-bottom: 4px; }
+.nt-textlink::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: currentColor;
+  transform-origin: right; transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nt-textlink:hover::after, .nt-textlink:focus-visible::after { animation: nt-redraw 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes nt-redraw { 0% { transform: scaleX(1); transform-origin: right; } 45% { transform: scaleX(0); transform-origin: right; } 46% { transform-origin: left; } 100% { transform: scaleX(1); transform-origin: left; } }
+.nt-textlink svg { transition: none; }
+.nt-textlink:hover svg, .nt-textlink:focus-visible svg { animation: nt-fly 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes nt-fly { 0% { translate: 0 0; opacity: 1; } 45% { translate: 10px -10px; opacity: 0; } 46% { translate: -8px 8px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+
+/* Round icon buttons: a ring of light spins round, the icon pops */
+.nt-iconbtn { position: relative; isolation: isolate; transition: background-color 0.2s, scale 0.15s; }
+.nt-iconbtn::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; opacity: 0;
+  background: conic-gradient(from var(--a, 0deg), transparent 0 70%, var(--saffron) 85%, #fff6c8 92%, transparent);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  transition: opacity 0.3s;
+}
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.nt-iconbtn:hover::before, .nt-iconbtn:focus-visible::before { opacity: 1; animation: nt-spin 1.2s linear infinite; }
+@keyframes nt-spin { to { --a: 360deg; } }
+.nt-iconbtn svg { transition: scale 0.3s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.nt-iconbtn:hover svg, .nt-iconbtn:focus-visible svg { scale: 1.18; }
+.nt-iconbtn:active { scale: 0.92; }
+
+/* Footer links */
+.nt-footer a { position: relative; text-decoration: none; }
+.nt-footer a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--saffron);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nt-footer a:hover::after, .nt-footer a:focus-visible::after { transform: scaleX(1); }
+
+/* Work filter chips + copy email: small pops */
+.nt-email a { transition: color 0.2s, letter-spacing 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.nt-email a:hover { letter-spacing: 0.01em; }
+
+/* Back to top (shared button) on the homepage: the arrow launches and lands */
+body.is-night .back-to-top svg.lucide-arrow-up { transition: translate 0.2s; }
+body.is-night .back-to-top:hover svg.lucide-arrow-up,
+body.is-night .back-to-top:focus-visible svg.lucide-arrow-up { animation: nt-launch 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes nt-launch { 0% { translate: 0 0; } 20% { translate: 0 3px; } 50% { translate: 0 -26px; opacity: 0; } 51% { translate: 0 22px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+body.is-night .back-to-top { overflow: hidden; }
+body.is-night .back-to-top:hover { box-shadow: 0 0 0 4px rgba(244, 185, 66, 0.15), 0 8px 24px rgba(0, 0, 0, 0.4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-btn-primary::after, .nt-iconbtn::before { display: none; }
+  .nt-btn-ghost::before { transition: none; }
+}
