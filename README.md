@@ -1,132 +1,44 @@
-# kreshrts — Portfolio Site
+# kreshrts portfolio
 
-> Personal portfolio of **Kreshant Kumar**, graphic designer from Himachal Pradesh, India.  
-> Live at [kreshrts-portfolio.vercel.app](https://kreshrts-portfolio.vercel.app)
+Portfolio of **Kreshant Kumar**, graphic designer in Dharamshala, Himachal Pradesh.
+Live at [kreshant-portfolio.vercel.app](https://kreshant-portfolio.vercel.app).
 
----
+A night in the hills above Dharamshala: fireflies, a pixel mini-me, prayer flags, and a case study for each project in that project's own visual language.
 
 ## Stack
 
-| Layer | Tech |
-|---|---|
-| Framework | React 18 + TypeScript |
-| Bundler | Vite |
-| Styling | Tailwind CSS v4 |
-| Animation | Framer Motion (motion/react) |
-| Routing | React Router v6 |
-| Forms | Formspree |
-| Deployment | GitHub → Vercel |
+React 19, TypeScript, Vite, Tailwind 4, motion, React Router. Lenis (smooth scroll, home), OGL (card shader), three (DripHive merch rack), Remotion Player (DripHive intro). Formspree for the contact form. Deployed on Vercel.
 
----
-
-## Project Structure
-
-```
-src/
-├── components/
-│   ├── Navbar.tsx           # Responsive nav — desktop + right-side drawer
-│   ├── Logo.tsx             # Space Grotesk wordmark + violet outline mark
-│   ├── Hero.tsx             # Full-viewport hero — design tool badges, scramble effect
-│   ├── Projects.tsx         # Project gallery — 3D tilt cards, HUD overlays
-│   ├── About.tsx            # Bio, profile card, skill pills, stats
-│   ├── InstagramCarousel.tsx # Dual-direction poster marquee
-│   ├── Contact.tsx          # Formspree form + social links
-│   ├── Footer.tsx           # Logo, social, legal modal
-│   ├── BackToTop.tsx        # SVG scroll-progress ring button
-│   ├── ScrollToTop.tsx      # Route-change scroll reset
-│   └── LoadingScreen.tsx    # Intro animation
-├── pages/
-│   ├── HomePage.tsx         # All sections assembled
-│   ├── ProjectsPage.tsx     # Full project archive
-│   └── ProjectDetailPage.tsx # Individual project view + SEO
-├── providers/
-│   └── MotionProvider.tsx   # MotionConfig wrapper (reducedMotion: user)
-├── App.tsx                  # Router + providers
-├── main.tsx                 # Entry point
-└── index.css                # Design tokens, Tailwind theme, utilities
-```
-
----
-
-## Design System
-
-| Token | Value |
-|---|---|
-| Background | `#faf7f2` (warm cream) |
-| Primary text | `#111111` |
-| Accent | `#7c3aed` (violet) |
-| Gradient | `#7c3aed → #a855f7 → #c084fc` |
-| Display font | Space Grotesk (700–900) |
-| Mono font | JetBrains Mono |
-| Grid | 60px purple at 2.5% opacity |
-
----
-
-## Run Locally
-
-**Prerequisites:** Node.js 18+
+## Run it
 
 ```bash
-# 1. Clone
-git clone https://github.com/your-username/kreshrts-portfolio.git
-cd kreshrts-portfolio
-
-# 2. Install
 npm install
-
-# 3. Run dev server
-npm run dev
+npm run dev       # http://localhost:3000
+npm run build     # vite build, then scripts/prerender.mjs
+npm run preview
 ```
 
-Open [http://localhost:5173](http://localhost:5173)
+## Where things live
 
----
+| What | Where |
+| --- | --- |
+| Pages | `src/pages` (home, all projects, posters, sketchbook, Aura prototype, 404) |
+| Project case studies | `src/projects/*Project.tsx`, styles in `src/projects/<name>/` |
+| Project text | `src/data/projects.ts` (DripHive, Vexel, Aura) and `src/data/bananaQuest.ts`, `pixelEra.ts`, `antaryatra.ts` |
+| Posters (Instagram) | `src/data/posters.ts`, images in `public/images/posters/<series>/` and `/thumb/` |
+| Sketchbook drawings | `src/data/sketchbook.ts`, images in `public/sketchbook` |
+| Page titles, descriptions, share images | `src/seo-pages.json`, images in `public/og` |
+| Homepage styles | `src/night.css` |
 
-## Deploy
+## Adding things
 
-Push to `main` — Vercel auto-deploys on every commit.
+- **A new poster:** export a web copy (about 1400px tall) and a thumbnail (about 700px tall) as `.webp` into `public/images/posters/<series>/` and `/thumb/`, then add `[title, file-name]` to that series in `src/data/posters.ts`. It appears on the Posters page and in the homepage slider.
+- **A new page:** add the route in `src/App.tsx` and an entry in `src/seo-pages.json`. The build writes its HTML, share tags and sitemap entry.
 
-```bash
-git add .
-git commit -m "update"
-git push origin main
-```
+## SEO
 
----
+`scripts/prerender.mjs` runs after `vite build` and writes one HTML file per route with its own title, description, canonical link, Open Graph and X tags, and structured data, plus `404.html` and `sitemap.xml`. `src/components/Seo.tsx` keeps the same tags up to date while people browse. `vercel.json` sets clean URLs, caching and security headers.
 
-## Environment
+## Fonts
 
-No API keys required. Formspree endpoint is hardcoded in `Contact.tsx`.  
-If you fork this, replace `https://formspree.io/f/xpqorqgw` with your own.
-
----
-
-## Adding a Project
-
-1. Add entry to `projectDetails` in `ProjectDetailPage.tsx`
-2. Add matching entry to `projects` array in `Projects.tsx`
-3. Drop project images in `/public/images/projects/`
-
----
-
-## Folder: `/public`
-
-```
-public/
-├── images/
-│   ├── me/
-│   │   └── kresh.webp        # Profile photo
-│   └── insta/
-│       ├── Rebirth.webp
-│       ├── Ahinsa.webp
-│       └── ...               # Antaryatra poster series
-├── doc/
-│   └── Kreshant_Fresher_Designer_CV.pdf
-└── og-image.jpg              # 1200×630 Open Graph preview image
-```
-
----
-
-<div align="center">
-  <sub>Handcrafted with ✦ by Kreshant Kumar &nbsp;·&nbsp; <a href="https://instagram.com/kreshrts">@kreshrts</a></sub>
-</div>
+Clash Display comes from the Fontshare CDN (its licence doesn't allow committing the files to a public repo). The rest come from Google Fonts, imported in `src/index.css`.
