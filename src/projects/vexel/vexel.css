@@ -1,0 +1,155 @@
+/* ─────────────────────────────────────────────────────────────────
+   VEXEL case study, as a comic book
+   White paper, black ink, halftone dots, and the four brand-value
+   colours from the Vexel guidelines. Bangers for headings.
+───────────────────────────────────────────────────────────────── */
+.vx {
+  --red: #f9505a; --yellow: #f2e24d; --mint: #14e89a; --purple: #b85cf0; --pink: #ff7ab6;
+  --ink: #000; --paper: #fffdf7; --line: 3px solid var(--ink);
+  --bangers: "Bangers", "Impact", sans-serif;
+  min-height: 100vh; color: var(--ink); overflow-x: clip;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1.2px, transparent 1.6px);
+  background-size: 14px 14px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.vx ::selection { background: var(--pink); color: var(--ink); }
+.vx :focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+.vx .pb-bar { --pb-bg: rgba(255, 253, 247, 0.9); --pb-ink: #000; --pb-accent: var(--pink); --pb-on-accent: #000; --pb-line: #000; border-width: 2px; box-shadow: 4px 4px 0 #000; }
+.vx-bar-title { font: 400 22px/1 var(--bangers); letter-spacing: 0.04em; }
+
+/* Shared panel look */
+.vx-panel { border: var(--line); background: #fff; box-shadow: 6px 6px 0 var(--ink); }
+.vx-panel:hover { translate: -3px -3px; box-shadow: 9px 9px 0 var(--ink); }
+.vx-panel:active { translate: 2px 2px; box-shadow: 3px 3px 0 var(--ink); }
+
+/* ── Cover ── */
+.vx-cover {
+  width: min(1240px, 100% - 32px); margin: 0 auto; padding: 100px 0 40px;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; align-items: center;
+}
+.vx-cover-type { position: relative; padding-top: 40px; }
+.vx-title {
+  position: relative; margin: 0; font: 400 clamp(96px, 15vw, 210px)/0.8 var(--bangers); letter-spacing: 0.02em;
+  color: var(--pink); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--ink); rotate: -4deg;
+}
+.vx-strap {
+  display: inline-block; margin: 22px 0 0; padding: 6px 14px; background: var(--yellow); border: var(--line); rotate: 2deg;
+  font: 400 clamp(22px, 2.6vw, 30px)/1 var(--bangers); letter-spacing: 0.05em;
+}
+.vx-bubble {
+  position: relative; max-width: 30ch; margin: 34px 0 0; padding: 18px 22px; background: #fff; border: var(--line); border-radius: 50% / 36%;
+  font: 500 18px/1.4 "Patrick Hand", "Space Grotesk", sans-serif; text-align: center;
+}
+.vx-bubble::after {
+  content: ""; position: absolute; left: 22%; bottom: -24px; width: 28px; height: 28px; background: #fff;
+  border-right: var(--line); border-bottom: var(--line); clip-path: polygon(0 0, 100% 0, 100% 100%); rotate: 20deg;
+}
+.vx-burst {
+  position: absolute; z-index: 2; top: -36px; right: -6px; width: 150px; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center; rotate: 12deg; transition: rotate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.vx-burst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vx-burst polygon { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.vx-burst:hover { rotate: -6deg; scale: 1.08; }
+.vx-burst:active { scale: 0.92; }
+.vx-burst-word { position: relative; font: 400 30px/1 var(--bangers); letter-spacing: 0.04em; color: var(--red); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; animation: vx-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes vx-pop { from { scale: 0.3; rotate: -20deg; } }
+.vx-cover-art { rotate: 1.5deg; }
+.vx-cover-art .vx-panel { aspect-ratio: 16 / 9; box-shadow: 12px 12px 0 var(--pink), 12px 12px 0 3px var(--ink); }
+.vx-cover-art .vx-panel:hover { box-shadow: 16px 16px 0 var(--pink), 16px 16px 0 3px var(--ink); }
+.vx-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 0; }
+.vx-fact { margin: 0; padding: 12px 16px; border: var(--line); background: #fff; }
+.vx-fact:nth-child(odd) { rotate: -1deg; } .vx-fact:nth-child(even) { rotate: 1deg; }
+.vx-fact dt { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border: 2px solid var(--ink); font: 400 17px/1.2 var(--bangers); letter-spacing: 0.06em; }
+.vx-fact.is-red dt { background: var(--red); } .vx-fact.is-yellow dt { background: var(--yellow); }
+.vx-fact.is-mint dt { background: var(--mint); } .vx-fact.is-purple dt { background: var(--purple); }
+.vx-fact dd { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.35; }
+
+/* ── Pages ── */
+.vx-page { width: min(1240px, 100% - 32px); margin: 0 auto; padding: 72px 0 0; }
+.vx-h2 {
+  display: inline-block; margin: 0; padding: 4px 18px 2px; border: var(--line); box-shadow: 5px 5px 0 var(--ink); rotate: -1.5deg;
+  font: 400 clamp(36px, 5vw, 64px)/1 var(--bangers); letter-spacing: 0.04em; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill;
+}
+.vx-h2.is-red { background: var(--red); } .vx-h2.is-yellow { background: var(--yellow); }
+.vx-h2.is-mint { background: var(--mint); } .vx-h2.is-purple { background: var(--purple); }
+.vx-caption {
+  max-width: 64ch; margin: 24px 0 28px; padding: 16px 20px; background: var(--yellow); border: var(--line);
+  font: 500 17px/1.55 "Space Grotesk", sans-serif;
+}
+.vx-caption p { margin: 0; }
+.vx-caption p + p { margin-top: 0.8em; }
+
+.vx-grid { display: grid; gap: 18px; }
+.vx-grid.is-strip { grid-template-columns: 1.4fr 1fr 1fr; }
+.vx-grid.is-strip .vx-panel { aspect-ratio: 4 / 3; }
+.vx-grid.is-strip .vx-panel:nth-child(2) { rotate: 1deg; } .vx-grid.is-strip .vx-panel:nth-child(3) { rotate: -1deg; }
+.vx-grid.is-two { grid-template-columns: 1fr 1fr; align-items: start; }
+.vx-grid.is-stack { grid-template-columns: 1fr 1fr; }
+.vx-grid.is-stack .vx-panel { aspect-ratio: 16 / 9; }
+.vx-grid.is-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(200px, 27vw, 370px); }
+.vx-grid.is-bento .is-b0, .vx-grid.is-bento .is-b3 { grid-column: span 2; }
+.vx-grid.is-bento .is-b1 img, .vx-grid.is-bento .is-b3 img { object-fit: contain; background: #fff; }
+.vx-grid.is-posts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vx-grid.is-posts .vx-panel { aspect-ratio: 1; }
+.vx-grid.is-posts .vx-panel:nth-child(odd) { rotate: -2deg; } .vx-grid.is-posts .vx-panel:nth-child(even) { rotate: 2deg; translate: 0 14px; }
+.vx-grid.is-posts .vx-panel:nth-child(even):hover { translate: -3px 11px; }
+.vx-grid.is-apps { grid-template-columns: 1fr 2fr; align-items: center; }
+.vx-grid.is-apps .is-poster { aspect-ratio: 2 / 3; }
+.vx-grid.is-apps .is-wide { aspect-ratio: 3 / 2; }
+
+/* ── End ── */
+.vx-end { width: min(1240px, 100% - 32px); margin: 0 auto; padding: 80px 0 0; text-align: center; }
+.vx-end-bubble {
+  max-width: 62ch; margin: 28px auto 0; padding: 28px 36px; background: #fff; border: var(--line); border-radius: 40px;
+  box-shadow: 8px 8px 0 var(--ink); font: 500 18px/1.6 "Space Grotesk", sans-serif; text-align: left;
+}
+.vx-end-bubble p { margin: 0; } .vx-end-bubble p + p { margin-top: 0.8em; }
+.vx-next { width: min(1240px, 100% - 32px); margin: 0 auto; padding: 72px 0 96px; }
+.vx-next-card {
+  position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 20px; min-height: 220px; padding: 28px; overflow: hidden;
+  border: var(--line); background: var(--purple); color: #fff; text-decoration: none; box-shadow: 8px 8px 0 var(--ink);
+  transition: translate 0.25s, box-shadow 0.25s;
+}
+.vx-next-card:hover { translate: -4px -4px; box-shadow: 12px 12px 0 var(--ink); }
+.vx-next-card img { position: absolute; right: -20px; top: -10%; width: 42%; height: 130%; object-fit: cover; rotate: 6deg; border: var(--line); transition: rotate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.vx-next-card:hover img { rotate: 0deg; }
+.vx-next-label { grid-column: 1; font: 400 22px/1 var(--bangers); letter-spacing: 0.06em; color: var(--yellow); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
+.vx-next-title { grid-column: 1; position: relative; font: 400 clamp(56px, 8vw, 110px)/0.9 var(--bangers); letter-spacing: 0.03em; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.vx-next-cat { grid-column: 1; justify-self: start; padding: 4px 12px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; position: relative; }
+
+@media (min-width: 1000px) {
+  .vx-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 40px; align-items: start; }
+  .vx-page > .vx-h2 { grid-column: 1; justify-self: start; }
+  .vx-page > .vx-caption { grid-column: 2; grid-row: 1 / span 2; margin: 0 0 28px; }
+  .vx-page > .vx-grid { grid-column: 1 / -1; }
+}
+
+/* ── Small screens ── */
+@media (max-width: 900px) {
+  .vx-cover { grid-template-columns: 1fr; padding-top: 90px; }
+  .vx-burst { width: 118px; top: -10px; right: 0; }
+  .vx-facts { grid-template-columns: 1fr 1fr; }
+  .vx-grid.is-strip { grid-template-columns: 1fr 1fr; }
+  .vx-grid.is-strip .is-wide { grid-column: 1 / -1; }
+  .vx-grid.is-posts { grid-template-columns: 1fr 1fr; }
+  .vx-grid.is-stack { grid-template-columns: 1fr; }
+  .vx-grid.is-bento { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+  .vx-grid.is-bento .vx-panel { aspect-ratio: 3 / 2; }
+  .vx-grid.is-bento .is-b0, .vx-grid.is-bento .is-b3 { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .vx-grid.is-two, .vx-grid.is-apps, .vx-grid.is-strip { grid-template-columns: 1fr; }
+  .vx-grid.is-apps .is-poster { width: 80%; margin-inline: auto; }
+  .vx-title { -webkit-text-stroke-width: 3px; text-shadow: 5px 5px 0 var(--ink); }
+  .vx-caption { font-size: 16px; }
+  .vx-end-bubble { padding: 22px; border-radius: 28px; }
+  .vx-next-card img { opacity: 0.5; width: 60%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-burst, .vx-next-card, .vx-next-card img { transition: none; }
+  .vx-burst-word { animation: none; }
+}
+.vx-grid.is-two .vx-panel { aspect-ratio: 3 / 2; }
+.vx-grid.is-two .vx-panel.is-tall { aspect-ratio: 8 / 9; }

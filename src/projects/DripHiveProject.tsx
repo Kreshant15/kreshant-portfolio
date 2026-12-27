@@ -7,15 +7,16 @@
 // - The website screens in a browser window with tabs; social posts in a phone feed
 // Text comes from src/data/projects.ts; nothing here is invented.
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Player } from "@remotion/player";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { projects } from "../data/projects";
 import { DripHiveIntro, DH, INTRO_FPS, INTRO_FRAMES } from "./driphive/DripHiveIntro";
-import { CardFx } from "../components/home/cardEffects";
+import { FxImage } from "../components/project/FxImage";
+import { Lightbox } from "../components/project/Lightbox";
 import { HomeFooter } from "../components/home/HomeFooter";
 import "./driphive/driphive.css";
 
@@ -29,7 +30,7 @@ const web = (src: string) => src.replace("/driphive/", "/driphive/web/").replace
 const section = (title: string) => project.sections?.find((s) => s.title === title);
 const paras = (text?: string) => (text ?? "").split("\n\n").filter(Boolean);
 
-type Shot = { src: string; alt: string };
+import type { Shot } from "../components/project/Lightbox";
 
 export const DripHiveProject = () => {
   const [box, setBox] = useState<{ list: Shot[]; i: number } | null>(null);
@@ -276,31 +277,7 @@ function Block({ label, title, children, wide }: { label: string; title?: string
 
 /* ── An image that drips lime paint on hover (the homepage card effect) ── */
 function DripImage({ src, alt, onOpen, sticker, className = "" }: { src: string; alt: string; onOpen: () => void; sticker?: boolean; className?: string }) {
-  const cv = useRef<HTMLCanvasElement>(null);
-  const fx = useRef<CardFx | null>(null);
-  useEffect(() => {
-    const c = cv.current;
-    if (!c || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try { fx.current = new CardFx(c, "drips", DH.lime); fx.current.resize(); } catch { /* no canvas */ }
-    const ro = new ResizeObserver(() => fx.current?.resize());
-    ro.observe(c);
-    return () => { ro.disconnect(); fx.current?.destroy(); };
-  }, []);
-  const pos = (e: React.PointerEvent) => { const b = cv.current!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] as const; };
-  return (
-    <button
-      type="button"
-      className={`dh-img ${sticker ? "is-sticker" : ""} ${className}`}
-      onClick={onOpen}
-      aria-label={`Open ${alt}`}
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") fx.current?.enter(...pos(e)); }}
-      onPointerMove={(e) => { if (e.pointerType === "mouse") fx.current?.move(...pos(e)); }}
-      onPointerLeave={() => fx.current?.leave()}
-    >
-      <img src={src} alt="" loading="lazy" decoding="async" />
-      <canvas ref={cv} aria-hidden />
-    </button>
-  );
+  return <FxImage src={src} alt={alt} onOpen={onOpen} preset="drips" color={DH.lime} className={`dh-img ${sticker ? "is-sticker" : ""} ${className}`} />;
 }
 
 /* ── Website screens in a browser window with tabs ── */
@@ -332,34 +309,6 @@ function Browser({ screens, intro, onOpen }: { screens: { src: string; name: str
         </div>
       </div>
     </div>
-  );
-}
-
-/* ── Lightbox ── */
-function Lightbox({ box, setBox }: { box: { list: Shot[]; i: number } | null; setBox: (b: { list: Shot[]; i: number } | null) => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const from = useRef<Element | null>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (box && !d.open) { from.current = document.activeElement; d.showModal(); }
-    if (!box && d.open) d.close();
-  }, [box]);
-  const close = () => { setBox(null); (from.current as HTMLElement | null)?.focus(); };
-  const step = (k: number) => box && setBox({ list: box.list, i: (box.i + k + box.list.length) % box.list.length });
-  const cur = box?.list[box.i];
-  return (
-    <dialog ref={ref} className="dh-box" aria-label={cur?.alt ?? "Image"} onClose={close}
-      onClick={(e) => { if (e.target === ref.current) close(); }}
-      onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>
-      {cur && <img src={cur.src} alt={cur.alt} />}
-      <div className="dh-box-ctl">
-        {box && box.list.length > 1 && <span className="dh-box-count">{box.i + 1} / {box.list.length}</span>}
-        {box && box.list.length > 1 && <button type="button" className="nt-iconbtn" onClick={() => step(-1)} aria-label="Previous image"><ChevronLeft className="h-5 w-5" aria-hidden /></button>}
-        {box && box.list.length > 1 && <button type="button" className="nt-iconbtn" onClick={() => step(1)} aria-label="Next image"><ChevronRight className="h-5 w-5" aria-hidden /></button>}
-        <button type="button" className="nt-iconbtn" onClick={close} aria-label="Close" autoFocus><X className="h-5 w-5" aria-hidden /></button>
-      </div>
-    </dialog>
   );
 }
 

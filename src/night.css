@@ -514,3 +514,31 @@ body.is-night .back-to-top:hover { box-shadow: 0 0 0 4px rgba(244, 185, 66, 0.15
   .nt-btn-primary::after, .nt-iconbtn::before { display: none; }
   .nt-btn-ghost::before { transition: none; }
 }
+
+/* ── Shared project-page pieces ────────────────────────────────── */
+.fx-img {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; cursor: zoom-in; background: #111;
+  transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s, rotate 0.35s;
+}
+.fx-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.fx-img canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx-img:hover img { scale: 1.03; }
+.px-box { margin: auto; max-width: min(94vw, 1200px); max-height: 96svh; padding: 0; border: 0; background: transparent; overflow: visible; }
+.px-box::backdrop { background: rgba(3, 3, 3, 0.92); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.px-box img { display: block; max-width: 100%; max-height: calc(96svh - 72px); margin: 0 auto; border-radius: 10px; }
+.px-box-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; color: #f5f5f5; }
+.px-box-count { margin-right: auto; font-size: 14px; color: #a7a7ae; }
+@media (prefers-reduced-motion: reduce) { .fx-img, .fx-img img { transition: none; } }
+.pb-bar {
+  --pb-bg: rgba(6, 6, 6, 0.75); --pb-ink: #f5f5f5; --pb-accent: #f4c25a; --pb-on-accent: #0b1030; --pb-line: rgba(255, 255, 255, 0.12);
+  position: fixed; top: 12px; left: 50%; translate: -50% 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: min(760px, calc(100% - 16px)); padding: 6px; border-radius: 999px; background: var(--pb-bg); border: 1px solid var(--pb-line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.pb-bar a { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; color: var(--pb-ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+.pb-bar a:hover, .pb-bar a:focus-visible { background: var(--pb-accent); color: var(--pb-on-accent); }
+.pb-back:hover svg { animation: pb-nudge 0.5s ease; }
+@keyframes pb-nudge { 40% { translate: -5px 0; } }
+.pb-next:hover svg { translate: 2px -2px; }
+.pb-title { color: var(--pb-ink); font-weight: 700; }
+@media (max-width: 520px) { .pb-title { display: none; } .pb-bar a { padding: 8px 11px; font-size: 13px; } }
