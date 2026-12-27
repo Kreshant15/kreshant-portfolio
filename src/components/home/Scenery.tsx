@@ -148,7 +148,7 @@ function drawRidge(c: CanvasRenderingContext2D, w: number, h: number) {
   ridgePath(c, back, h + 10);
   c.fillStyle = "#1a2a5c";
   c.fill();
-  const front = ridge(w, h * 0.78, h * 0.18, 13, 110);
+  const front = frontRidge(w, h);
   ridgePath(c, front, h + 10);
   c.fillStyle = "#16304f";
   c.fill();
@@ -166,6 +166,9 @@ function drawRidge(c: CanvasRenderingContext2D, w: number, h: number) {
   for (let i = 0; i < Math.max(3, w / 220); i++) glow(c, r() * w, h * (0.35 + r() * 0.4), 12 + r() * 8, 0.6);
   grain(c, w, h, 0.18);
 }
+
+/** The ridge line the walking mini-me stands on. */
+export const frontRidge = (w: number, h: number) => ridge(w, h * 0.78, h * 0.18, 13, 110);
 
 const DRAW: Record<Kind, (c: CanvasRenderingContext2D, w: number, h: number) => void> = {
   meadow: drawMeadow,

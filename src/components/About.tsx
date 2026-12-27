@@ -4,7 +4,7 @@
 
 import { motion } from "motion/react";
 import { SectionHeading } from "./home/SectionHeading";
-import { Scenery } from "./home/Scenery";
+import { PrayerFlags } from "./home/PrayerFlags";
 
 const facts = [
   { term: "Based in", detail: "Dharamshala, Himachal Pradesh, India" },
@@ -27,7 +27,7 @@ const tools = [
 
 export const About = () => (
   <section id="about" aria-labelledby="about-title" className="nt-section nt-about-sec">
-    <Scenery kind="flags" className="nt-flags" />
+    <PrayerFlags className="nt-flags" />
     <div className="nt-wrap nt-about">
       <motion.figure
         className="nt-polaroid"

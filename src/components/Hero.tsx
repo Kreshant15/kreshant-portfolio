@@ -359,6 +359,7 @@ export const Hero = () => {
     const st = s.current;
     st.caught = Math.min(JAR_GOAL, st.caught + n);
     setCaught(st.caught);
+    window.dispatchEvent(new CustomEvent("nt:fireflies", { detail: { caught: st.caught, goal: JAR_GOAL } }));
     if (st.caught >= JAR_GOAL) say("A full jar. Thank you!");
     else if (st.caught === 1) say("Thank you! A few more?");
     else say(`${st.caught} of ${JAR_GOAL}.`);

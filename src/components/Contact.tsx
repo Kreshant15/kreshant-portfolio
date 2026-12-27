@@ -3,31 +3,27 @@
 // Formspree form, social profiles, and the resume. Pixel Kreshant peeks up
 // from the bottom edge.
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useInView } from "motion/react";
 import { ArrowUpRight, Check, Copy, Download, Send } from "lucide-react";
 import { FaBehance, FaDribbble, FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import { SectionHeading } from "./home/SectionHeading";
-import { MiniMe } from "./home/MiniMe";
-import { Scenery } from "./home/Scenery";
+import { RidgeWalker } from "./home/RidgeWalker";
 
 const EMAIL = "kreshant2002@gmail.com";
 
 const socials = [
-  { Icon: FaInstagram, href: "https://instagram.com/kreshrts", label: "Instagram" },
-  { Icon: FaLinkedin, href: "https://www.linkedin.com/in/kreshant-kumar", label: "LinkedIn" },
-  { Icon: FaBehance, href: "https://www.behance.net/kreshantkumar", label: "Behance" },
-  { Icon: FaDribbble, href: "https://dribbble.com/Kresh_15", label: "Dribbble" },
-  { Icon: FaXTwitter, href: "https://x.com/kreshrts", label: "X (Twitter)" },
+  { Icon: FaInstagram, href: "https://instagram.com/kreshrts", label: "Instagram", brand: "instagram" },
+  { Icon: FaLinkedin, href: "https://www.linkedin.com/in/kreshant-kumar", label: "LinkedIn", brand: "linkedin" },
+  { Icon: FaBehance, href: "https://www.behance.net/kreshantkumar", label: "Behance", brand: "behance" },
+  { Icon: FaDribbble, href: "https://dribbble.com/Kresh_15", label: "Dribbble", brand: "dribbble" },
+  { Icon: FaXTwitter, href: "https://x.com/kreshrts", label: "X (Twitter)", brand: "x" },
 ];
 
 export const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const peekUp = useInView(sectionRef, { once: true, amount: 0.35 });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,7 +64,7 @@ export const Contact = () => {
   };
 
   return (
-    <section ref={sectionRef} id="contact" aria-labelledby="contact-title" className="nt-section nt-contact">
+    <section id="contact" aria-labelledby="contact-title" className="nt-section nt-contact">
       <div className="nt-wrap nt-contact-grid">
         <div>
           <SectionHeading id="contact-title">Let's work together</SectionHeading>
@@ -85,10 +81,10 @@ export const Contact = () => {
           </div>
 
           <ul className="nt-socials">
-            {socials.map(({ Icon, href, label }) => (
+            {socials.map(({ Icon, href, label, brand }) => (
               <li key={label}>
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  <Icon aria-hidden />
+                <a href={href} target="_blank" rel="noopener noreferrer" className={`nt-social is-${brand}`}>
+                  <span className="nt-social-icon"><Icon aria-hidden /></span>
                   {label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
@@ -109,11 +105,11 @@ export const Contact = () => {
         <form className="nt-form" onSubmit={handleSubmit} noValidate aria-describedby="form-note">
           <p id="form-note" className="nt-form-note">All fields are required.</p>
           <label htmlFor="contact-name">Your name</label>
-          <input id="contact-name" name="name" type="text" autoComplete="name" required />
+          <input id="contact-name" name="name" type="text" autoComplete="name" placeholder="Your name, or your superhero alias" required />
           <label htmlFor="contact-email">Your email</label>
-          <input id="contact-email" name="email" type="email" autoComplete="email" required />
+          <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@somewhere-nice.com" required />
           <label htmlFor="contact-message">Message</label>
-          <textarea id="contact-message" name="message" rows={5} required />
+          <textarea id="contact-message" name="message" rows={5} placeholder="A poster for your gig, a brand for your café, or that wild idea keeping you up at night…" required />
           <button type="submit" className="nt-btn nt-btn-primary" disabled={isSubmitting}>
             <Send className="h-4 w-4" aria-hidden />
             {isSubmitting ? "Sending…" : "Send message"}
@@ -124,16 +120,7 @@ export const Contact = () => {
         </form>
       </div>
 
-      <motion.div
-        className="nt-peek"
-        initial={false}
-        animate={{ y: peekUp ? "18%" : "75%" }}
-        transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.3 }}
-        aria-hidden
-      >
-        <MiniMe scale={3} variant="bust" mood={peekUp ? "happy" : "idle"} />
-      </motion.div>
-      <Scenery kind="ridge" className="nt-ridge" />
+      <RidgeWalker />
     </section>
   );
 };
