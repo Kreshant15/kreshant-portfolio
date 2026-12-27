@@ -12,7 +12,6 @@
 @import "tailwindcss";
 
 /* Sketchbook styles */
-@import './sketchbook.css';
 
 /* Homepage night theme */
 @import './night.css';

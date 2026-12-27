@@ -29,7 +29,6 @@ export const PixelEraProject = () => {
   const shots = posters.map((p) => ({ src: p.src, alt: `Pixel Era poster: ${p.name}` }));
 
   useEffect(() => {
-    document.title = "Pixel Era, poster series: Kreshant Kumar";
     document.body.classList.add("is-night");
     window.scrollTo(0, 0);
     posters.forEach((p) => { const i = new Image(); i.src = p.src; });

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { MOODS } from "../data/auraMoods";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { Navbar } from "../components/Navbar";
-import { Footer } from "../components/Footer";
+import { ArrowUpRight } from "lucide-react";
+import { ProjectBar } from "../components/project/ProjectBar";
+import { HomeFooter } from "../components/home/HomeFooter";
+import "../projects/aura/aura.css";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
@@ -355,6 +356,10 @@ export function AuraPrototypePage() {
   const mood = MOODS[moodId];
 
   useEffect(() => { setCalibration(MOODS[moodId].stats); }, [moodId]);
+  useEffect(() => {
+    document.body.classList.add("is-night");
+    return () => document.body.classList.remove("is-night");
+  }, []);
 
   useEffect(() => {
     if (!isPlaying || screen !== "player") return;
@@ -833,320 +838,70 @@ export function AuraPrototypePage() {
         }
       `}</style>
 
-      <main
-        className="relative min-h-screen overflow-hidden"
-        style={{ background: "#07091A", color: "#E8E4FF" }}
-      >
-        {/* ── Ambient background orbs ────────────────────────────── */}
-        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div style={{
-            position: "absolute", left: "18%", top: "12%",
-            width: 800, height: 800, borderRadius: "50%",
-            background: MOODS[moodId].accent,
-            filter: "blur(220px)",
-            animation: "auraFloat 8s ease-in-out infinite",
-            transform: "translate(-50%, -50%)",
-            transition: "background 1.4s ease",
-          }} />
-          <div style={{
-            position: "absolute", right: "8%", bottom: "18%",
-            width: 600, height: 600, borderRadius: "50%",
-            background: MOODS[moodId].accentDim,
-            filter: "blur(180px)",
-            animation: "auraFloat 11s ease-in-out infinite 2s",
-            transform: "translate(50%, 50%)",
-            opacity: 0.14,
-            transition: "background 1.4s ease",
-          }} />
-          <div style={{
-            position: "absolute", left: "58%", top: "48%",
-            width: 440, height: 440, borderRadius: "50%",
-            background: "rgba(200,192,255,1)",
-            filter: "blur(200px)",
-            animation: "auraPulse 13s ease-in-out infinite 4s",
-          }} />
-        </div>
+      <div className="au ap" style={{ "--m": MOODS[moodId].accent, "--m-glow": MOODS[moodId].glow1, "--m-blob1": MOODS[moodId].blob1, "--m-blob2": MOODS[moodId].blob2 } as React.CSSProperties}>
+        <a href="#ap-main" className="nt-skip">Skip to content</a>
+        <ProjectBar id="aura-app" title={<span className="au-bar-title">AURA</span>} back={{ to: "/projects/aura-app", label: "Case study" }} />
+        <div className="au-sky" aria-hidden />
 
-        <Navbar />
+        <main id="ap-main" className="ap-main">
+          <div className="ap-side">
+            <h1 className="au-title ap-title">Aura</h1>
+            <p className="au-lede">
+              A fully interactive version of the Aura concept: 8 screens, live mood switching, animated playback, and real gesture-mapped UI.
+              Change the mood and watch the entire interface shift.
+            </p>
 
-        <div className="relative z-10 px-4 pb-32 pt-28 sm:px-6 md:pt-36">
-          <div className="mx-auto max-w-7xl">
-
-            {/* ── Back link ─────────────────────────────────────────── */}
-            <div className="mb-10 aura-fade-in">
-              <Link
-                to="/projects/aura-app"
-                className="group inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] transition-opacity hover:opacity-100 opacity-40"
-                style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#C8C0FF" }}
-              >
-                <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-1" />
-                Back to case study
-              </Link>
+            <div className="ap-block">
+              <h2 className="ap-label" id="ap-screens">Jump to a screen</h2>
+              <div className="au-moods ap-left" role="group" aria-labelledby="ap-screens">
+                {([
+                  ["Splash", "splash"], ["Home", "home"], ["Mood", "moodSelect"], ["Calibration", "calibration"],
+                  ["Player", "player"], ["Timeline", "timeline"], ["You", "you"],
+                ] as [string, Screen][]).map(([label, target]) => (
+                  <button key={target} type="button" className="au-mood" style={{ "--c": MOODS[moodId].accent } as React.CSSProperties} aria-pressed={screen === target} onClick={() => goTo(target)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* ── Page header ───────────────────────────────────────── */}
-            <div className="mb-16 aura-fade-in-delay-1">
-              <p
-                className="text-[10px] tracking-[0.5em] uppercase mb-5 opacity-50"
-                style={{ color: "#C8C0FF", fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Live Prototype · Interactive
-              </p>
-              <h1
-                className="font-black leading-none tracking-[-0.03em] mb-6"
-                style={{
-                  fontFamily: "'Syne', sans-serif",
-                  fontSize: "clamp(3.5rem, 10vw, 9rem)",
-                  color: "#E8E4FF",
-                }}
-              >
-                AURA
-              </h1>
-              <p
-                className="text-base leading-relaxed max-w-xl opacity-60"
-                style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#E8E4FF", fontWeight: 300 }}
-              >
-                A fully interactive version of the AURA concept — 8 screens, live mood switching,
-                animated playback, and real gesture-mapped UI. Change the mood state and watch
-                the entire interface shift.
-              </p>
+            <div className="ap-block">
+              <h2 className="ap-label" id="ap-mood">Mood</h2>
+              <p className="au-now ap-now" aria-live="polite"><b>{MOODS[moodId].label}</b> <span>{MOODS[moodId].desc.replace(/\s*·\s*/g, ", ")}</span></p>
+              <div className="au-moods ap-left" role="group" aria-labelledby="ap-mood">
+                {MOOD_ORDER.map((id) => (
+                  <button key={id} type="button" className="au-mood" style={{ "--c": MOODS[id].accent } as React.CSSProperties} aria-pressed={moodId === id} onClick={() => setMoodId(id)}>
+                    <span className="au-dot" aria-hidden />{MOODS[id].label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* ── MAIN LAYOUT ───────────────────────────────────────── */}
-            {/*
-              KEY ALIGNMENT TRICK:
-              - On desktop: grid with left panel + right phone column
-              - Left panel uses flex-col with the CTA at the bottom (mt-auto)
-              - Phone column also uses flex-col with phone at the bottom (mt-auto)
-              - Both columns share the same grid row height → bottoms align naturally
-              - Phone wrapper: flex flex-col justify-end so phone sits at the bottom
-            */}
-            <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14 aura-fade-in-delay-2">
-
-              {/* ── Left panel ──────────────────────────────────────── */}
-              <section className="w-full flex flex-col gap-5">
-
-                {/* Screen nav pills */}
-                <div>
-                  <p
-                    className="text-[9px] tracking-[0.35em] uppercase mb-3 opacity-40"
-                    style={{ color: "#C8C0FF", fontFamily: "'Space Grotesk', sans-serif" }}
-                  >
-                    Jump to screen
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {([
-                      ["Splash", "splash"],
-                      ["Home", "home"],
-                      ["Mood", "moodSelect"],
-                      ["Calibration", "calibration"],
-                      ["Player", "player"],
-                      ["Timeline", "timeline"],
-                      ["You", "you"],
-                    ] as [string, Screen][]).map(([label, target]) => {
-                      const isActive = screen === target;
-                      return (
-                        <button
-                          key={target}
-                          onClick={() => goTo(target)}
-                          className="rounded-full px-4 py-2 text-xs font-medium mood-transition"
-                          style={{
-                            fontFamily: "'Space Grotesk', sans-serif",
-                            background: isActive ? `${MOODS[moodId].accent}22` : "rgba(255,255,255,0.04)",
-                            border: `1px solid ${isActive ? MOODS[moodId].accent + "55" : "rgba(255,255,255,0.08)"}`,
-                            color: isActive ? MOODS[moodId].accent : "rgba(200,192,255,0.4)",
-                            boxShadow: isActive ? `0 0 18px ${MOODS[moodId].glow3}` : "none",
-                          }}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Active mood display */}
-                <div
-                  className="rounded-2xl p-5"
-                  style={{
-                    background: "rgba(255,255,255,0.032)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                    backdropFilter: "blur(24px)",
-                    WebkitBackdropFilter: "blur(24px)",
-                  }}
-                >
-                  <p
-                    className="text-[9px] tracking-[0.35em] uppercase mb-4 opacity-40"
-                    style={{ color: "#C8C0FF", fontFamily: "'Space Grotesk', sans-serif" }}
-                  >
-                    Active mood state
-                  </p>
-                  <div className="flex items-center gap-4 mb-5">
-                    <div
-                      className="rounded-full shrink-0 mood-transition"
-                      style={{
-                        width: 52, height: 52,
-                        background: `radial-gradient(circle at 36% 30%, ${MOODS[moodId].orb[0]}, ${MOODS[moodId].orb[2]})`,
-                        boxShadow: `0 0 24px ${MOODS[moodId].glow1}, 0 0 48px ${MOODS[moodId].glow2}`,
-                        animation: "orbBreathe 4s ease-in-out infinite",
-                      }}
-                    />
-                    <div>
-                      <div
-                        className="text-base font-bold mood-transition"
-                        style={{ fontFamily: "'Syne', sans-serif", color: MOODS[moodId].accent }}
-                      >
-                        {MOODS[moodId].label}
-                      </div>
-                      <div
-                        className="text-sm mt-0.5 opacity-50"
-                        style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#E8E4FF" }}
-                      >
-                        {MOODS[moodId].desc}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {MOOD_ORDER.map((id) => (
-                      <button
-                        key={id}
-                        onClick={() => setMoodId(id)}
-                        className="rounded-full px-3 py-1.5 text-xs font-medium mood-transition"
-                        style={{
-                          fontFamily: "'Space Grotesk', sans-serif",
-                          background: moodId === id ? MOODS[id].accent : "rgba(255,255,255,0.05)",
-                          color: moodId === id ? (id === "euphoria" ? "#111" : "#fff") : "rgba(200,192,255,0.45)",
-                          boxShadow: moodId === id ? `0 4px 22px ${MOODS[id].glow2}` : "none",
-                          border: moodId === id ? "none" : "1px solid rgba(255,255,255,0.08)",
-                        }}
-                      >
-                        {MOODS[id].emoji} {MOODS[id].label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* What's interactive */}
-                <div
-                  className="rounded-2xl p-5"
-                  style={{
-                    background: "rgba(255,255,255,0.032)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                    backdropFilter: "blur(24px)",
-                    WebkitBackdropFilter: "blur(24px)",
-                  }}
-                >
-                  <p
-                    className="text-[9px] tracking-[0.35em] uppercase mb-4 opacity-40"
-                    style={{ color: "#C8C0FF", fontFamily: "'Space Grotesk', sans-serif" }}
-                  >
-                    What's interactive
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[
-                      "Splash → onboarding flow",
-                      "Mood selection (5 states)",
-                      "Permission toggles",
-                      "Live calibration sliders",
-                      "Animated waveform + playback",
-                      "Play / pause with live timer",
-                      "Flow timeline arc (tap nodes)",
-                      "Profile + spectrum bars",
-                      "Full bottom nav routing",
-                      "Mood-reactive UI colors",
-                    ].map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs leading-snug"
-                        style={{
-                          background: "rgba(255,255,255,0.03)",
-                          border: "1px solid rgba(255,255,255,0.06)",
-                          color: "rgba(200,192,255,0.55)",
-                          fontFamily: "'Space Grotesk', sans-serif",
-                        }}
-                      >
-                        <span style={{ color: MOODS[moodId].accent, opacity: 0.7, fontSize: 8, flexShrink: 0 }}>◦</span>
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Case study CTA — sits at bottom of left column */}
-                <Link
-                  to="/projects/aura-app"
-                  className="inline-flex items-center gap-3 w-full justify-center rounded-2xl px-6 py-4 text-sm font-semibold mood-transition hover:scale-[1.01] active:scale-[0.99]"
-                  style={{
-                    fontFamily: "'Syne', sans-serif",
-                    background: `linear-gradient(135deg, ${MOODS[moodId].gradStart}, ${MOODS[moodId].gradEnd})`,
-                    color: "rgba(5,5,14,0.9)",
-                    boxShadow: `0 8px 40px ${MOODS[moodId].glow2}, 0 2px 0 rgba(255,255,255,0.15) inset`,
-                    transition: "transform 0.2s ease, box-shadow 0.6s ease, background 0.6s ease",
-                  }}
-                >
-                  View Case Study
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
-              </section>
-
-              {/* ── Phone ───────────────────────────────────────────── */}
-              {/*
-                On desktop this column uses `items-end` from the parent grid
-                so the phone bottom aligns with the CTA button bottom.
-                The phone is NOT wrapped in a sticky container — it just sits
-                in normal flow, bottoms-aligned via `lg:items-end`.
-              */}
-              <section className="flex flex-col items-center" ref={phoneRef}>
-
-                {/* Glow halo behind phone */}
-                <div
-                  className="pointer-events-none absolute mood-transition"
-                  style={{
-                    width: 520,
-                    height: 520,
-                    borderRadius: "50%",
-                    background: `radial-gradient(circle, ${MOODS[moodId].glow1.replace("0.55", "0.18")}, transparent 65%)`,
-                    filter: "blur(70px)",
-                    zIndex: 0,
-                  }}
-                />
-
-                {/* Phone shell */}
-                <div
-                  className="aura-phone-frame relative z-10 mood-transition"
-                  style={{
-                    border: "1.5px solid rgba(255,255,255,0.12)",
-                    boxShadow: [
-                      "0 0 0 1px rgba(0,0,0,0.9)",
-                      "0 60px 200px rgba(0,0,0,0.9)",
-                      `0 0 120px ${MOODS[moodId].glow2}`,
-                      "inset 0 0 80px rgba(0,0,0,0.45)",
-                    ].join(", "),
-                    background: "#04040e",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div className="w-full h-full relative" style={{ minHeight: 0 }}>
-                    {renderScreen()}
-                  </div>
-                </div>
-
-                {/* Screen label */}
-                <div
-                  className="mt-4 text-[9px] tracking-[0.3em] uppercase opacity-30"
-                  style={{ fontFamily: "'DM Sans', sans-serif", color: "#C8C0FF" }}
-                >
-                  {screen.charAt(0).toUpperCase() + screen.slice(1)} Screen
-                </div>
-
-              </section>
-
+            <div className="ap-block">
+              <h2 className="ap-label">What you can try</h2>
+              <ul className="ap-list">
+                {[
+                  "Splash → onboarding flow", "Mood selection (5 states)", "Permission toggles", "Live calibration sliders",
+                  "Animated waveform + playback", "Play / pause with live timer", "Flow timeline arc (tap nodes)",
+                  "Profile + spectrum bars", "Full bottom nav routing", "Mood-reactive UI colors",
+                ].map((item) => <li key={item}>{item}</li>)}
+              </ul>
             </div>
+
+            <Link to="/projects/aura-app" className="au-btn">Read the case study <ArrowUpRight className="h-5 w-5" aria-hidden /></Link>
           </div>
-        </div>
 
-        <Footer />
-      </main>
+          <section className="ap-phone" ref={phoneRef} aria-label={`Aura app, ${screen} screen`}>
+            <div className="aura-phone-frame ap-frame">
+              <div className="w-full h-full relative" style={{ minHeight: 0 }}>
+                {renderScreen()}
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <HomeFooter />
+      </div>
     </>
   );
 }

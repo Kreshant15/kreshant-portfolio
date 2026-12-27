@@ -30,7 +30,6 @@ export const AuraProject = () => {
   const next = nextProject("aura-app");
 
   useEffect(() => {
-    document.title = "Aura, mood-first music app: Kreshant Kumar";
     document.body.classList.add("is-night");
     window.scrollTo(0, 0);
     return () => document.body.classList.remove("is-night");

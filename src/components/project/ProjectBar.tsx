@@ -13,11 +13,11 @@ export const nextProject = (id: string) => {
   return projectCards[(i + 1) % projectCards.length];
 };
 
-export function ProjectBar({ id, title }: { id: string; title: ReactNode }) {
+export function ProjectBar({ id, title, back }: { id: string; title: ReactNode; back?: { to: string; label: string } }) {
   const next = nextProject(id);
   return (
     <header className="pb-bar">
-      <Link to="/#work" className="pb-back"><ArrowLeft className="h-4 w-4" aria-hidden /> All work</Link>
+      <Link to={back?.to ?? "/#work"} className="pb-back"><ArrowLeft className="h-4 w-4" aria-hidden /> {back?.label ?? "All work"}</Link>
       <span className="pb-title" aria-hidden>{title}</span>
       <Link to={`/projects/${next.id}`} className="pb-next">Next: {next.title} <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
     </header>

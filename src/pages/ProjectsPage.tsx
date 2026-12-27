@@ -23,7 +23,6 @@ export const ProjectsPage = () => {
   const peek = ARTWORKS.slice(0, 5);
 
   useEffect(() => {
-    document.title = "All projects: Kreshant Kumar, graphic designer";
     document.body.classList.add("is-night");
     return () => document.body.classList.remove("is-night");
   }, []);

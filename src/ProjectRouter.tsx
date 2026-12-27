@@ -2,7 +2,7 @@
 
 import React, { lazy, Suspense } from "react";
 import { useParams } from "react-router-dom";
-import { ProjectDetailPage } from "./pages/ProjectDetailPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
 const customProjectPages: Record<string, React.LazyExoticComponent<() => React.JSX.Element>> = {
   // Branding
@@ -18,21 +18,11 @@ const customProjectPages: Record<string, React.LazyExoticComponent<() => React.J
   // "vitl":      lazy(() => import("./projects/VITLProject").then(m => ({ default: m.VITLProject }))),
 };
 
-// ─── Loading fallback (minimal, matches dark theme) ───────
+// ─── Loading fallback: the night sky, with a firefly ───────
 const PageLoader = () => (
-  <div
-    className="min-h-screen flex items-center justify-center"
-    style={{ background: "#0a0a0a" }}
-  >
-    <div className="flex flex-col items-center gap-4">
-      <div
-        className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-        style={{ borderColor: "#7c3aed", borderTopColor: "transparent" }}
-      />
-      <p className="text-[10px] tracking-[0.4em] uppercase text-neutral-500">
-        Loading
-      </p>
-    </div>
+  <div className="nt-loader" role="status">
+    <span className="nt-loader-fly" aria-hidden />
+    <span className="sr-only">Loading</span>
   </div>
 );
 
@@ -42,8 +32,7 @@ export const ProjectRouter = () => {
   const CustomPage = id ? customProjectPages[id] : undefined;
 
   if (!CustomPage) {
-    // No custom page registered → use the generic template
-    return <ProjectDetailPage />;
+    return <NotFoundPage />;
   }
 
   return (

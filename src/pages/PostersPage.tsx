@@ -23,7 +23,6 @@ export const PostersPage = () => {
   const series = show === ALL ? POSTER_SERIES : POSTER_SERIES.filter((s) => s.id === show);
 
   useEffect(() => {
-    document.title = "Posters: Kreshant Kumar (@kreshrts)";
     document.body.classList.add("is-night");
     // The torch needs a mouse; start with it on only where it can work.
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;

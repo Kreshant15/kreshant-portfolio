@@ -38,7 +38,6 @@ export const DripHiveProject = () => {
   const [tall, setTall] = useState(false);
 
   useEffect(() => {
-    document.title = "DripHive, brand identity: Kreshant Kumar";
     document.body.classList.add("is-night");
     // Page-only fonts: Poppins (the brand's body face) and Rubik Wet Paint (dripping display)
     const link = document.createElement("link");

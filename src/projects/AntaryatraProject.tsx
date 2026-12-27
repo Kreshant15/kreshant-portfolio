@@ -33,7 +33,6 @@ export const AntaryatraProject = () => {
   const all = posters.map((p) => shot(p.src));
 
   useEffect(() => {
-    document.title = "Antaryatra, poster series: Kreshant Kumar";
     document.body.classList.add("is-night");
     window.scrollTo(0, 0);
     posters.forEach((p) => { const i = new Image(); i.src = p.src; });

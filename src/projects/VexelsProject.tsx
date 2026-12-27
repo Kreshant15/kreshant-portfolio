@@ -35,7 +35,6 @@ export const VexelsProject = () => {
   const next = nextProject("vexel");
 
   useEffect(() => {
-    document.title = "Vexel, brand identity: Kreshant Kumar";
     document.body.classList.add("is-night");
     window.scrollTo(0, 0);
     return () => document.body.classList.remove("is-night");

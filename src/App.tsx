@@ -8,6 +8,8 @@ import SketchbookPage from './pages/SketchbookPage';
 import { AuraPrototypePage } from "./pages/AuraPrototypePage";
 import { ProjectRouter } from "./ProjectRouter";
 import { PostersPage } from "./pages/PostersPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { Seo } from "./components/Seo";
 
 
 export default function App() {
@@ -17,6 +19,7 @@ export default function App() {
     // and disables animations automatically. No per-component checks needed.
     <MotionConfig reducedMotion="user">
       <Router>
+        <Seo />
         <ScrollToTop />
         <BackToTop />
         <Routes>
@@ -26,6 +29,7 @@ export default function App() {
           <Route path="/projects/:id" element={<ProjectRouter />} />
           <Route path="/sketchbook" element={<SketchbookPage />} />
           <Route path="/posters" element={<PostersPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Router>
     </MotionConfig>

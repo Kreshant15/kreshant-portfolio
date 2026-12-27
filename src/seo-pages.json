@@ -1,0 +1,82 @@
+{
+  "site": "https://kreshant-portfolio.vercel.app",
+  "name": "Kreshant Kumar",
+  "pages": {
+    "/": {
+      "title": "Kreshant Kumar, graphic designer in Dharamshala (@kreshrts)",
+      "description": "Portfolio of Kreshant Kumar, a graphic designer from Himachal Pradesh, India: bold, concept-driven branding, poster design and UI. Available for freelance.",
+      "image": "/og/home.jpg",
+      "priority": "1.0"
+    },
+    "/projects": {
+      "title": "All projects: Kreshant Kumar, graphic designer",
+      "description": "Branding, UI and poster series by Kreshant Kumar: DripHive, Vexel, Aura, Banana Quest, Pixel Era and Antaryatra.",
+      "image": "/og/home.jpg",
+      "priority": "0.9"
+    },
+    "/posters": {
+      "title": "Posters: Kreshant Kumar (@kreshrts)",
+      "description": "Personal poster work shared on Instagram as @kreshrts: K15 Elsewhere, Design Archive and Hindu Mythology.",
+      "image": "/og/posters.jpg",
+      "priority": "0.8"
+    },
+    "/sketchbook": {
+      "title": "Sketchbook: Kreshant Kumar",
+      "description": "Characters, illustrations, places and studies from Kreshant Kumar's sketchbook.",
+      "image": "/og/sketchbook.jpg",
+      "priority": "0.7"
+    },
+    "/projects/driphive": {
+      "title": "DripHive, streetwear brand identity: Kreshant Kumar",
+      "description": "A bold streetwear concept exploring identity, rebellion, and modern urban culture.",
+      "image": "/og/driphive.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    },
+    "/projects/vexel": {
+      "title": "Vexel, brand identity: Kreshant Kumar",
+      "description": "A playful and expressive brand identity inspired by comics, pop visuals, and storytelling.",
+      "image": "/og/vexel.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    },
+    "/projects/aura-app": {
+      "title": "Aura, mood-first music app: Kreshant Kumar",
+      "description": "A mood-first music experience that transforms listening into an emotional calibration ritual through a responsive, ambient interface.",
+      "image": "/og/aura.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    },
+    "/aura": {
+      "title": "Aura live prototype: Kreshant Kumar",
+      "description": "Try the Aura music app concept: 8 screens, live mood switching and animated playback.",
+      "image": "/og/aura.jpg",
+      "priority": "0.6"
+    },
+    "/projects/banana-quest": {
+      "title": "Banana Quest, kids learning game: Kreshant Kumar",
+      "description": "ABC Fun, a learning game for little explorers. Find the letter. Win the banana. Save the jungle.",
+      "image": "/og/banana-quest.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    },
+    "/projects/pixel-era": {
+      "title": "Pixel Era, poster series: Kreshant Kumar",
+      "description": "A digital archaeology of the screen: a poster series about what happens when the internet breaks down.",
+      "image": "/og/pixel-era.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    },
+    "/projects/antaryatra": {
+      "title": "Antaryatra, poster series: Kreshant Kumar",
+      "description": "The journey inward: posters that give a visual language to Sanskrit concepts like Karma, Moksha, Maya and Shakti.",
+      "image": "/og/antaryatra.jpg",
+      "priority": "0.8",
+      "kind": "project"
+    }
+  },
+  "notFound": {
+    "title": "Page not found: Kreshant Kumar",
+    "description": "This page doesn't exist. Head back to Kreshant Kumar's portfolio."
+  }
+}

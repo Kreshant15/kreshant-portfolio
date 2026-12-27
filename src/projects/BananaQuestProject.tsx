@@ -26,7 +26,6 @@ export const BananaQuestProject = () => {
   const next = nextProject("banana-quest");
 
   useEffect(() => {
-    document.title = "Banana Quest, kids learning game: Kreshant Kumar";
     document.body.classList.add("is-night");
     window.scrollTo(0, 0);
     return () => document.body.classList.remove("is-night");

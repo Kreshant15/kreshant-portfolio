@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kreshant-portfolio.vercel.app/sitemap.xml

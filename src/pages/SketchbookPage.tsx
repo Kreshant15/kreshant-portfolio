@@ -54,7 +54,6 @@ export default function SketchbookPage() {
   // Page setup: theme class, mode, reduced motion
   useEffect(() => {
     document.body.classList.add("is-night");
-    document.title = "Sketchbook: Kreshant Kumar";
     const mq = window.matchMedia("(max-width: 760px), (pointer: coarse)");
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
