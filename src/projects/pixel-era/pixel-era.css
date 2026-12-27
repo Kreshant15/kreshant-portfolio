@@ -141,3 +141,8 @@
   .pe-title::after, .pe-signal > img:first-child, .pe-ghost { animation: none; }
   .pe-knob, .pe-next-card, .pe-next-card img { transition: none; }
 }
+
+/* Keep the next-project title clear of its picture, and let long names wrap */
+.pe-next-title { overflow-wrap: anywhere; }
+@media (min-width: 601px) { .pe-next-card { padding-right: calc(min(36%, 320px) + 48px); } }
+@media (max-width: 600px) { .pe-next-title { font-size: clamp(34px, 11vw, 56px); } }

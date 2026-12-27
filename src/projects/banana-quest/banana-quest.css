@@ -142,3 +142,8 @@
   .bq-screen img, .bq-play-label::before { animation: none; }
   .bq-spot, .bq-btn, .bq-next-card, .bq-next-card img, .bq-restart svg { transition: none; }
 }
+
+/* Keep the next-project title clear of its picture, and let long names wrap */
+.bq-next-title { overflow-wrap: anywhere; }
+@media (min-width: 601px) { .bq-next-card { padding-right: calc(min(36%, 320px) + 48px); } }
+@media (max-width: 600px) { .bq-next-title { font-size: clamp(34px, 11vw, 56px); } }

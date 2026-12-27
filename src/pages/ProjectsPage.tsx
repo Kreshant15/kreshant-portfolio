@@ -1,122 +1,101 @@
-import { motion } from "motion/react";
+// ProjectsPage.tsx
+// All projects, in the same night as the homepage: the night nav, the same
+// project cards with their own hover effects, and filters by kind of work.
+// Ends with ways into the posters and the sketchbook.
+
+import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { Navbar } from "../components/Navbar";
-import { Footer } from "../components/Footer";
-import { Projects } from "../components/Projects";
+import { ArrowUpRight } from "lucide-react";
+import { NightNav } from "../components/home/NightNav";
+import { HomeFooter } from "../components/home/HomeFooter";
+import { ProjectCard } from "../components/home/ProjectCard";
+import { cards } from "../components/home/SelectedWork";
+import { ARTWORKS, thumbOf } from "../data/sketchbook";
+import { ALL_POSTERS, POSTER_SERIES } from "../data/posters";
+
+const ALL = "All work";
 
 export const ProjectsPage = () => {
+  const kinds = useMemo(() => [ALL, ...Array.from(new Set(cards.map((c) => c.category)))], []);
+  const [kind, setKind] = useState(ALL);
+  const shown = kind === ALL ? cards : cards.filter((c) => c.category === kind);
+  const peek = ARTWORKS.slice(0, 5);
+
+  useEffect(() => {
+    document.title = "All projects: Kreshant Kumar, graphic designer";
+    document.body.classList.add("is-night");
+    return () => document.body.classList.remove("is-night");
+  }, []);
+
   return (
-    <main
-      className="relative bg-[#faf7f2]"
-      aria-label="All Projects — Kreshant Kumar"
-    >
-      <Navbar />
+    <div className="night nt-projects">
+      <a href="#main" className="nt-skip">Skip to content</a>
+      <NightNav away />
+      <main id="main" tabIndex={-1}>
+        <section className="nt-section nt-pj-head" aria-labelledby="pj-title">
+          <div className="nt-wrap">
+            <div className="nt-heading">
+              <h1 id="pj-title" className="font-serif-display">All projects</h1>
+            </div>
+            <p className="nt-lead">
+              A comprehensive archive of my creative journey, from commercial branding to experimental digital art and UI explorations.
+            </p>
 
-      {/* ── PAGE CONTENT ── */}
-      <div className="relative pt-32 md:pt-40 pb-24 px-4 sm:px-6 min-h-screen overflow-hidden">
+            <div className="nt-pj-filters" role="group" aria-label="Show projects by kind">
+              {kinds.map((k) => {
+                const n = k === ALL ? cards.length : cards.filter((c) => c.category === k).length;
+                return (
+                  <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="nt-pj-chip">
+                    {k} <span aria-hidden>{n}</span><span className="sr-only">, {n} projects</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="sr-only" aria-live="polite">{shown.length} projects shown</p>
 
-        {/* Background — same as every other section */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden>
-          <div className="absolute top-0 right-0 w-125 h-100
-            bg-linear-to-bl from-violet-100/35 to-transparent blur-[100px] rounded-full" />
-          <div className="absolute bottom-0 left-0 w-100 h-75
-            bg-linear-to-tr from-amber-100/25 to-transparent blur-[80px] rounded-full" />
-          <div
-            className="absolute inset-0 opacity-[0.025]"
-            style={{
-              backgroundImage: `
-                linear-gradient(#8b5cf6 1px, transparent 1px),
-                linear-gradient(90deg, #8b5cf6 1px, transparent 1px)
-              `,
-              backgroundSize: "60px 60px",
-            }}
-          />
-        </div>
+            <h2 className="sr-only">{kind === ALL ? "All projects" : kind}</h2>
+            <ul className="nt-pj-grid">
+              {shown.map((card) => (
+                <li key={card.id}><ProjectCard card={card} large /></li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-        <div className="relative max-w-7xl mx-auto">
-
-          {/* Back link */}
-          <motion.div
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-12"
-          >
-            <Link
-              to="/"
-              className="group inline-flex items-center gap-2
-                font-mono text-[10px] uppercase tracking-[0.25em]
-                text-neutral-400 hover:text-violet-600 transition-colors duration-200"
-              aria-label="Back to homepage"
-            >
-              <ArrowLeft
-                className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform duration-200"
-              />
-              Back to Home
+        <section className="nt-section nt-pj-sketch" aria-label="More work">
+          <div className="nt-wrap">
+            <Link to="/posters" className="nt-pj-sketchcard is-posters">
+              <span className="nt-pj-sketchtext">
+                <span id="pj-posters" className="nt-pj-sketchtitle">Posters</span>
+                <span>{ALL_POSTERS.length} posters across {POSTER_SERIES.map((s) => s.name).join(", ")}, as shared on Instagram.</span>
+                <span className="nt-textlink is-static">See all posters <ArrowUpRight className="h-4 w-4" aria-hidden /></span>
+              </span>
+              <span className="nt-pj-fan" aria-hidden>
+                {POSTER_SERIES.flatMap((s) => s.posters.slice(0, 2)).slice(0, 5).map((p, i) => (
+                  <img key={p.src} src={p.thumb} alt="" loading="lazy" style={{ "--i": i - 2 } as CSSProperties} />
+                ))}
+              </span>
             </Link>
-          </motion.div>
-
-          {/* Page heading — same two-line pattern as every section */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6"
-          >
-            {/* Section label */}
-            <span className="inline-flex items-center gap-2
-              font-mono text-[10px] uppercase tracking-[0.3em]
-              text-purple-600 mb-4">
-              <span className="w-4 h-px bg-purple-400" />
-              Archive
-            </span>
-
-            <h1
-              className="font-display font-black leading-[0.9] tracking-tight"
-            >
-              <span
-                className="block text-[clamp(2.8rem,8vw,6.5rem)] text-[#111111]"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                ALL
+            <Link to="/sketchbook" className="nt-pj-sketchcard">
+              <span className="nt-pj-sketchtext">
+                <span id="pj-sketch" className="nt-pj-sketchtitle">The sketchbook</span>
+                <span>Characters, illustrations, places and studies, spread out on a desk after dark.</span>
+                <span className="nt-textlink is-static">Open the sketchbook <ArrowUpRight className="h-4 w-4" aria-hidden /></span>
               </span>
-              <span
-                className="block text-[clamp(2.8rem,8vw,6.5rem)]"
-                style={{
-                  color: "transparent",
-                  WebkitTextStroke: "2px #7c3aed",
-                  fontFamily: "'Space Grotesk', sans-serif",
-                }}
-              >
-                Projects
+              <span className="nt-pj-fan" aria-hidden>
+                {peek.map((a, i) => (
+                  <img key={a.id} src={thumbOf(a)} alt="" loading="lazy" style={{ "--i": i - 2 } as CSSProperties} />
+                ))}
               </span>
-            </h1>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.55, delay: 0.2 }}
-            className="max-w-lg text-sm md:text-base leading-relaxed
-              text-neutral-500 font-light mb-16"
-          >
-            A comprehensive archive of my creative journey — from commercial
-            branding to experimental digital art and UI explorations.
-          </motion.p>
-
-          {/* Projects grid — reused component, no "Explore" button */}
-          <Projects showExploreButton={false} />
-        </div>
-      </div>
-
-      <Footer />
-
-      {/* Grain overlay */}
-      <div
-        className="fixed inset-0 pointer-events-none z-80 bg-grain opacity-[0.035]"
-        aria-hidden
-      />
-    </main>
+            </Link>
+          </div>
+        </section>
+      </main>
+      <HomeFooter />
+      <div className="nt-grain" aria-hidden />
+    </div>
   );
 };
+
+export default ProjectsPage;

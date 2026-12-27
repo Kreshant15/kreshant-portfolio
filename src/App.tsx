@@ -7,6 +7,7 @@ import { BackToTop } from "./components/BackToTop";
 import SketchbookPage from './pages/SketchbookPage';
 import { AuraPrototypePage } from "./pages/AuraPrototypePage";
 import { ProjectRouter } from "./ProjectRouter";
+import { PostersPage } from "./pages/PostersPage";
 
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/projects"  element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectRouter />} />
           <Route path="/sketchbook" element={<SketchbookPage />} />
+          <Route path="/posters" element={<PostersPage />} />
         </Routes>
       </Router>
     </MotionConfig>

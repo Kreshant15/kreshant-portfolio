@@ -5,8 +5,9 @@
 //  - a moon waxes from new to full as you scroll down the page
 //  - a little jar fills as fireflies are caught in the hero
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AnchorHTMLAttributes } from "react";
+import { Link, NavLink } from "react-router-dom";
 
 const LINKS = [
   { id: "work", label: "Work" },
@@ -23,7 +24,14 @@ function moonPath(p: number, r = 9) {
   return `M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r} A ${rx} ${r} 0 0 ${sweep} 0 ${-r} Z`;
 }
 
-export const NightNav = () => {
+/** A homepage section link: a plain #anchor at home, a router link back to /#section elsewhere. */
+const Go = forwardRef<HTMLAnchorElement, { away: boolean; to: string } & AnchorHTMLAttributes<HTMLAnchorElement>>(
+  ({ away, to, ...rest }, ref) => (away ? <Link ref={ref} to={to === "home" ? "/" : `/#${to}`} {...rest} /> : <a ref={ref} href={`#${to}`} {...rest} />),
+);
+Go.displayName = "Go";
+
+/** On pages other than home, pass away so the links lead back to the homepage sections. */
+export const NightNav = ({ away = false }: { away?: boolean }) => {
   const [active, setActive] = useState("");
   const [hover, setHover] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -93,33 +101,37 @@ export const NightNav = () => {
 
   return (
     <header className={`nt-nav ${scrolled ? "is-scrolled" : ""}`}>
-      <a href="#home" className="nt-avatar" aria-label="Kreshant Kumar, back to the top">
+      <Go away={away} to="home" className="nt-avatar" aria-label={away ? "Kreshant Kumar, home" : "Kreshant Kumar, back to the top"}>
         <img src={blink ? "/images/me/mini-head-blink.png" : "/images/me/mini-head.png"} alt="" width={42} height={34} className="pixelated" />
-      </a>
+      </Go>
       <nav aria-label="Main">
         <ul ref={listRef} onPointerLeave={() => setHover(null)}>
           {LINKS.map((l) => (
             <li key={l.id}>
-              <a
+              <Go
+                away={away}
                 ref={(el) => { linkRefs.current[l.id] = el; }}
-                href={`#${l.id}`}
+                to={l.id}
                 aria-current={active === l.id ? "true" : undefined}
                 onPointerEnter={() => setHover(l.id)}
                 onFocus={() => setHover(l.id)}
                 onBlur={() => setHover(null)}
               >
                 {l.label}
-              </a>
+              </Go>
             </li>
           ))}
           <li className="nt-nav-extra">
-            <Link to="/sketchbook">Sketchbook</Link>
+            <NavLink to="/posters">Posters</NavLink>
+          </li>
+          <li className="nt-nav-extra">
+            <NavLink to="/sketchbook">Sketchbook</NavLink>
           </li>
           <li ref={flyRef} className="nt-navfly" aria-hidden><i /></li>
         </ul>
       </nav>
       <span className="nt-navtools">
-        <a href="#home" className={`nt-navjar ${full ? "is-full" : ""}`} aria-label={`Firefly jar: ${jar.caught} of ${jar.goal} caught. Go to the fireflies.`}>
+        <Go away={away} to="home" className={`nt-navjar ${full ? "is-full" : ""}`} aria-label={`${jar.caught}/${jar.goal} fireflies caught. Go to the fireflies.`}>
           <svg viewBox="0 0 16 22" width="14" height="19" className="pixelated" aria-hidden focusable="false" shapeRendering="crispEdges">
             <rect x="4" y="1" width="8" height="2" fill="#c8925a" />
             <rect x="2" y="4" width="12" height="16" fill="rgba(159,195,255,0.18)" />
@@ -131,7 +143,7 @@ export const NightNav = () => {
             ))}
           </svg>
           <span className="font-pixel">{jar.caught}/{jar.goal}</span>
-        </a>
+        </Go>
         <span className="nt-moon" role="img" aria-label={`Page scrolled ${Math.round(progress * 100)} percent`}>
           <svg viewBox="-11 -11 22 22" width="22" height="22" aria-hidden focusable="false">
             <circle r="9" fill="#2a3470" />

@@ -5,29 +5,22 @@
 // With reduced motion the string stays still and the arrows step through it.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Instagram, Pause, Play, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Pause, Play, X } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import { pauseScroll, resumeScroll } from "./smoothScroll";
+import { ALL_POSTERS, INSTAGRAM, POSTER_SERIES } from "../../data/posters";
 
-const PROFILE = "https://instagram.com/kreshrts";
+const PROFILE = INSTAGRAM;
 
-const posts = [
-  { src: "/images/insta/Rebirth.webp", title: "Rebirth" },
-  { src: "/images/insta/Ahinsa.webp", title: "Ahiṃsā" },
-  { src: "/images/insta/Digital-Skin.webp", title: "Digital Skin" },
-  { src: "/images/insta/antaryatra.webp", title: "Antaryātrā" },
-  { src: "/images/insta/Ember.webp", title: "Ember" },
-  { src: "/images/insta/krodh.webp", title: "Krodh" },
-  { src: "/images/insta/Greed.webp", title: "Greed" },
-  { src: "/images/insta/Lo-Fi-Utopia.webp", title: "Lo-Fi Utopia" },
-  { src: "/images/insta/Maya.webp", title: "Maya" },
-  { src: "/images/insta/Missing-Link.webp", title: "Missing Link" },
-  { src: "/images/insta/Moksha.webp", title: "Moksha" },
-  { src: "/images/insta/Pixelation.webp", title: "Pixelation" },
-  { src: "/images/insta/Shakti.webp", title: "Shakti" },
-  { src: "/images/insta/Wisdom.webp", title: "Wisdom" },
-  { src: "/images/insta/Pixel-Drift.webp", title: "Pixel Drift" },
-];
+// The newest posters from Instagram, mixed across series so the string never
+// shows one series in a long run.
+const posts = (() => {
+  const lists = POSTER_SERIES.map((x) => x.posters);
+  const out: { src: string; thumb: string; title: string }[] = [];
+  for (let i = 0; out.length < ALL_POSTERS.length; i++) lists.forEach((l) => { if (l[i]) out.push(l[i]); });
+  return out;
+})();
 
 const BULBS = ["#f4c25a", "#e9a8c0", "#9fe0d0", "#c2b6f2", "#ffb86b"];
 const TILT = [-3, 2.5, -1, 3, -2.2, 1.4];
@@ -163,11 +156,16 @@ export const InstagramGallery = () => {
               Personal poster work I share as @kreshrts. Hover to stop the string, drag to swing it, or open a poster.
             </p>
           </div>
-          <a href={PROFILE} target="_blank" rel="noopener noreferrer" className="nt-btn nt-btn-ghost">
-            <Instagram className="h-4 w-4" aria-hidden />
-            Follow @kreshrts
-            <span className="sr-only"> (opens Instagram in a new tab)</span>
-          </a>
+          <span className="nt-insta-actions">
+            <Link to="/posters" className="nt-textlink">
+              See all posters <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <a href={PROFILE} target="_blank" rel="noopener noreferrer" className="nt-btn nt-btn-ghost">
+              <Instagram className="h-4 w-4" aria-hidden />
+              Follow @kreshrts
+              <span className="sr-only"> (opens Instagram in a new tab)</span>
+            </a>
+          </span>
         </div>
       </div>
 
@@ -200,7 +198,7 @@ export const InstagramGallery = () => {
                   onClick={(e) => show(i, e.currentTarget)}
                   aria-label={`Open poster: ${p.title}`}
                 >
-                  <img src={p.src} alt="" width={1080} height={1350} loading="lazy" draggable={false} />
+                  <img src={p.thumb} alt="" width={560} height={700} loading="lazy" draggable={false} />
                   <span className="nt-pin-cap font-pixel">{p.title}</span>
                 </button>
               </li>

@@ -23,7 +23,7 @@ const STYLE: Record<string, { accent: string; preset: Preset }> = {
   antaryatra: { accent: "#ff8f6b", preset: "embers" },
 };
 
-const cards: CardInfo[] = projectCards.map((c) => {
+export const cards: CardInfo[] = projectCards.map((c) => {
   const d = details.get(c.id);
   const s = STYLE[c.id] ?? { accent: "#f4c25a", preset: "embers" as Preset };
   return {
