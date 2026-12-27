@@ -1,230 +1,139 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Send, Mail } from "lucide-react";
-import {
-  FaInstagram, FaLinkedin, FaDribbble, FaTwitter, FaBehance,
-} from "react-icons/fa";
+// Contact.tsx
+// The easiest ways to reach Kreshant: email (with a copy button), the existing
+// Formspree form, social profiles, and the resume. Pixel Kreshant peeks up
+// from the bottom edge.
 
-interface SocialLink {
-  Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-  href: string;
-  label: string;
-  color: string;
-}
+import React, { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion, useInView } from "motion/react";
+import { ArrowUpRight, Check, Copy, Download, Send } from "lucide-react";
+import { FaBehance, FaDribbble, FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
+import { SectionHeading } from "./home/SectionHeading";
+import { MiniMe } from "./home/MiniMe";
+import { Scenery } from "./home/Scenery";
 
-const socialLinks: SocialLink[] = [
-  { Icon: FaInstagram, href: "https://instagram.com/kreshrts", label: "Instagram", color: "#E4405F" },
-  { Icon: FaLinkedin, href: "https://www.linkedin.com/in/kreshant-kumar", label: "LinkedIn", color: "#0A66C2" },
-  { Icon: FaDribbble, href: "https://dribbble.com/Kresh_15", label: "Dribbble", color: "#EA4C89" },
-  { Icon: FaBehance, href: "https://www.behance.net/kreshantkumar", label: "Behance", color: "#053eff" },
-  { Icon: FaTwitter, href: "https://twitter.com/kreshrts", label: "Twitter", color: "#1DA1F2" },
+const EMAIL = "kreshant2002@gmail.com";
+
+const socials = [
+  { Icon: FaInstagram, href: "https://instagram.com/kreshrts", label: "Instagram" },
+  { Icon: FaLinkedin, href: "https://www.linkedin.com/in/kreshant-kumar", label: "LinkedIn" },
+  { Icon: FaBehance, href: "https://www.behance.net/kreshantkumar", label: "Behance" },
+  { Icon: FaDribbble, href: "https://dribbble.com/Kresh_15", label: "Dribbble" },
+  { Icon: FaXTwitter, href: "https://x.com/kreshrts", label: "X (Twitter)" },
 ];
-
-const inputClass = `
-  w-full px-5 py-3.5 text-sm
-  bg-white/80 backdrop-blur-sm
-  border border-neutral-200/80 rounded-xl
-  text-[#111] placeholder:text-neutral-400
-  focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-200/50
-  transition-all duration-200
-`;
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <motion.span
-    initial={{ opacity: 0, x: -16 }}
-    whileInView={{ opacity: 1, x: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.5 }}
-    className="mb-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-purple-600"
-  >
-    <span className="h-px w-4 bg-purple-400" />
-    {children}
-  </motion.span>
-);
 
 export const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const peekUp = useInView(sectionRef, { once: true, amount: 0.35 });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
     setIsSubmitting(true);
-    setSubmitStatus(null);
-
-    const form = e.target as HTMLFormElement;
-    const formData = new FormData(form);
-
+    setStatus(null);
     try {
       const res = await fetch("https://formspree.io/f/xpqorqgw", {
         method: "POST",
-        body: formData,
+        body: new FormData(form),
         headers: { Accept: "application/json" },
       });
-
       if (res.ok) {
-        setSubmitStatus({ type: "success", message: "Message sent! I'll get back to you soon." });
+        setStatus({ type: "success", message: "Message sent. I'll get back to you soon." });
         form.reset();
       } else {
-        setSubmitStatus({ type: "error", message: "Something went wrong. Email me directly instead." });
+        setStatus({ type: "error", message: `The message didn't go through. Please email me at ${EMAIL}.` });
       }
     } catch {
-      setSubmitStatus({ type: "error", message: "Network error. Try emailing me directly." });
+      setStatus({ type: "error", message: `Couldn't reach the form service. Please email me at ${EMAIL}.` });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <section
-      id="contact"
-      aria-label="Contact Kreshant Kumar"
-      className="relative overflow-hidden bg-[#faf7f2] px-4 py-28 sm:px-6 md:py-36"
-    >
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="absolute bottom-0 right-0 h-[500px] w-[500px] rounded-full bg-gradient-to-tl from-violet-100/40 to-transparent blur-[100px]" />
-        <div className="absolute top-0 left-0 h-[300px] w-[400px] rounded-full bg-gradient-to-br from-amber-100/25 to-transparent blur-[80px]" />
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: "linear-gradient(#8b5cf6 1px, transparent 1px), linear-gradient(90deg, #8b5cf6 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-        />
-      </div>
+    <section ref={sectionRef} id="contact" aria-labelledby="contact-title" className="nt-section nt-contact">
+      <div className="nt-wrap nt-contact-grid">
+        <div>
+          <SectionHeading id="contact-title">Let's work together</SectionHeading>
+          <p className="nt-lead">
+            Have a poster, a brand or an interface in mind? Write to me, or send a message with the form.
+          </p>
 
-      <div className="relative mx-auto max-w-7xl">
-        <div className="mb-16 md:mb-20">
-          <SectionLabel>Get in Touch</SectionLabel>
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display font-black leading-[0.88] tracking-tight"
-          >
-            <span className="block text-[clamp(2.2rem,6.5vw,5rem)] text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              LET&apos;S CREATE
-            </span>
-            <span className="block text-[clamp(2.2rem,6.5vw,5rem)]" style={{ color: "transparent", WebkitTextStroke: "2px #7c3aed", fontFamily: "'Space Grotesk', sans-serif" }}>
-              SOMETHING
-            </span>
-            <span className="block text-[clamp(2.2rem,6.5vw,5rem)] text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              COOL TOGETHER.
-            </span>
-          </motion.h2>
-        </div>
+          <div className="nt-email">
+            <a href={`mailto:${EMAIL}`} className="font-serif-display">{EMAIL}</a>
+            <button type="button" className="nt-iconbtn" onClick={copyEmail} aria-label="Copy email address">
+              {copied ? <Check className="h-5 w-5" aria-hidden /> : <Copy className="h-5 w-5" aria-hidden />}
+            </button>
+            <span className="sr-only" aria-live="polite">{copied ? "Email address copied" : ""}</span>
+          </div>
 
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-10"
-          >
-            <a href="mailto:kreshant2002@gmail.com" aria-label="Email Kreshant Kumar" className="group flex items-center gap-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-neutral-200/80 bg-white/80 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:border-violet-400">
-                <Mail className="h-5 w-5 text-violet-600" />
-              </div>
-              <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.25em] text-neutral-400">Email Me</p>
-                <p className="text-base font-semibold text-[#111] transition-colors duration-200 group-hover:text-violet-600">kreshant2002@gmail.com</p>
-              </div>
+          <ul className="nt-socials">
+            {socials.map(({ Icon, href, label }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  <Icon aria-hidden />
+                  {label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="nt-contact-links">
+            <a href="/doc/Kreshant_Fresher_Designer_CV.pdf" download className="nt-btn nt-btn-ghost">
+              <Download className="h-4 w-4" aria-hidden /> Download resume
             </a>
-
-            <div className="h-px bg-gradient-to-r from-violet-200/60 to-transparent" />
-
-            <div>
-              <p className="mb-5 font-mono text-[9px] uppercase tracking-[0.3em] text-neutral-400">Find me on</p>
-              <div className="flex flex-wrap gap-3">
-                {socialLinks.map(({ Icon, href, label, color }) => (
-                  <motion.a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    whileHover={{ y: -4, scale: 1.1 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="group relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-neutral-200/80 bg-white/80 shadow-sm transition-all duration-200 hover:shadow-md backdrop-blur-sm"
-                  >
-                    <motion.div className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ backgroundColor: color }} />
-                    <Icon className="relative h-4 w-4 text-neutral-600 transition-colors duration-200 group-hover:text-white" />
-                  </motion.a>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-violet-200/60 bg-white/50 p-5 backdrop-blur-sm">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-emerald-600">Currently available</p>
-              </div>
-              <p className="text-sm font-light leading-relaxed text-neutral-500">
-                Open to freelance projects, full-time roles, and design collaborations. Response time is usually within 24 hours.
-              </p>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-          >
-            <div className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/60 p-7 shadow-[0_2px_24px_rgba(0,0,0,0.06)] backdrop-blur-md md:p-8">
-              <div className="absolute top-0 right-0 h-48 w-48 bg-gradient-to-bl from-violet-100/40 to-transparent pointer-events-none" />
-              <form className="relative space-y-5" onSubmit={handleSubmit} noValidate>
-                <div>
-                  <label htmlFor="contact-name" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.25em] text-neutral-400">Your Name</label>
-                  <input id="contact-name" name="name" type="text" placeholder="Enter your name" required className={inputClass} />
-                </div>
-                <div>
-                  <label htmlFor="contact-email" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.25em] text-neutral-400">Email Address</label>
-                  <input id="contact-email" name="email" type="email" placeholder="hello@example.com" required className={inputClass} />
-                </div>
-                <div>
-                  <label htmlFor="contact-message" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.25em] text-neutral-400">Your Message</label>
-                  <textarea id="contact-message" name="message" rows={4} placeholder="Tell me about your project..." required className={`${inputClass} resize-none`} />
-                </div>
-
-                <AnimatePresence>
-                  {submitStatus && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className={`rounded-xl border p-4 text-sm font-medium ${
-                        submitStatus.type === "success"
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border-red-200 bg-red-50 text-red-700"
-                      }`}
-                    >
-                      {submitStatus.message}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-full py-4 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(124,58,237,0.3)] transition-shadow duration-300 hover:shadow-[0_6px_28px_rgba(124,58,237,0.45)] disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #a855f7, #c084fc)" }}
-                >
-                  <span className="absolute inset-0 translate-x-[-100%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[100%]" />
-                  <span className="relative">{isSubmitting ? "Sending..." : "Send Message"}</span>
-                  <Send className={`relative h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${isSubmitting ? "animate-pulse" : ""}`} />
-                </motion.button>
-              </form>
-            </div>
-          </motion.div>
+            <Link to="/sketchbook" className="nt-textlink">
+              Peek into my sketchbook <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
         </div>
+
+        <form className="nt-form" onSubmit={handleSubmit} noValidate aria-describedby="form-note">
+          <p id="form-note" className="nt-form-note">All fields are required.</p>
+          <label htmlFor="contact-name">Your name</label>
+          <input id="contact-name" name="name" type="text" autoComplete="name" required />
+          <label htmlFor="contact-email">Your email</label>
+          <input id="contact-email" name="email" type="email" autoComplete="email" required />
+          <label htmlFor="contact-message">Message</label>
+          <textarea id="contact-message" name="message" rows={5} required />
+          <button type="submit" className="nt-btn nt-btn-primary" disabled={isSubmitting}>
+            <Send className="h-4 w-4" aria-hidden />
+            {isSubmitting ? "Sending…" : "Send message"}
+          </button>
+          <p className={`nt-form-status ${status?.type ?? ""}`} role="status" aria-live="polite">
+            {status?.message}
+          </p>
+        </form>
       </div>
+
+      <motion.div
+        className="nt-peek"
+        initial={false}
+        animate={{ y: peekUp ? "18%" : "75%" }}
+        transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.3 }}
+        aria-hidden
+      >
+        <MiniMe scale={3} variant="bust" mood={peekUp ? "happy" : "idle"} />
+      </motion.div>
+      <Scenery kind="ridge" className="nt-ridge" />
     </section>
   );
 };

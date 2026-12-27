@@ -1,485 +1,499 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-  useMotionValue,
-  useSpring,
-  AnimatePresence,
-} from "motion/react";
-import { ArrowUpRight, Download } from "lucide-react";
+﻿// Hero.tsx
+// A painted night over the hills. The name sits between the far range and the
+// nearer hills, so the landscape moves around it as you scroll. Mini Kreshant
+// sits on a rock with a jar; visitors can tap fireflies to fill it.
 
-// â”€â”€â”€ Design Tool Icons floating behind name â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
+import { useReducedMotion } from "motion/react";
+import { Download } from "lucide-react";
+import { MiniMe, SPRITE_H, SPRITE_W, JAR_CENTER, type Mood } from "./home/MiniMe";
+import { clamp, dharamshalaTime, glowSprite, grain, rng, ridge, ridgePath, ridgeY, type Pt } from "./home/nightScene";
 
-const DESIGN_TOOLS = [
-  { label: "Ps", color: "#31A8FF", x: "8%",  y: "22%", size: 44, delay: 0 },
-  { label: "Ai", color: "#FF9A00", x: "88%", y: "18%", size: 44, delay: 0.4 },
-  { label: "Fg", color: "#A259FF", x: "5%",  y: "68%", size: 40, delay: 0.8 },
-  { label: "Cv", color: "#00C4CC", x: "90%", y: "65%", size: 40, delay: 0.6 },
-  { label: "Cd", color: "#00A950", x: "50%", y: "12%", size: 36, delay: 1.0 },
-  { label: "Xd", color: "#FF61F6", x: "75%", y: "80%", size: 36, delay: 1.2 },
+const DEPTH = [0.06, 0.3, 0.6, 1];
+const JAR_GOAL = 5;
+const LINES = [
+  "Hi, I'm Kreshant.",
+  "Tap a firefly. I'm collecting them.",
+  "My work is just below.",
+  "Say hi anytime. My email is at the bottom.",
 ];
 
-// â”€â”€â”€ Orbital shape decorations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-const ORBITAL_SHAPES = [
-  { type: "circle",   cx: "15%", cy: "30%", r: 6,  color: "#c084fc", delay: 0 },
-  { type: "square",   cx: "82%", cy: "25%", r: 8,  color: "#f472b6", delay: 0.5 },
-  { type: "triangle", cx: "20%", cy: "75%", r: 7,  color: "#818cf8", delay: 1.0 },
-  { type: "diamond",  cx: "78%", cy: "72%", r: 6,  color: "#34d399", delay: 0.3 },
-  { type: "circle",   cx: "50%", cy: "88%", r: 5,  color: "#fb923c", delay: 0.7 },
-  { type: "plus",     cx: "92%", cy: "45%", r: 8,  color: "#e879f9", delay: 1.3 },
-  { type: "circle",   cx: "3%",  cy: "50%", r: 4,  color: "#60a5fa", delay: 0.9 },
-];
-
-// â”€â”€â”€ Floating design tool badge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-const ToolBadge = ({
-  label, color, x, y, size, delay, prefersReducedMotion,
-}: {
-  key?: string | number;
-  label: string; color: string; x: string; y: string;
-  size: number; delay: number; prefersReducedMotion: boolean | null;
-}) => (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.5 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ delay: delay + 0.6, duration: 0.5, type: "spring", stiffness: 200 }}
-    style={{ left: x, top: y, position: "absolute", zIndex: 2 }}
-  >
-    <motion.div
-      animate={
-        !prefersReducedMotion
-          ? { y: [0, -8, 0], rotate: [0, 3, -3, 0] }
-          : {}
-      }
-      transition={{ duration: 3 + delay, repeat: Infinity, ease: "easeInOut" }}
-      className="relative group cursor-default select-none"
-    >
-      {/* Glow */}
-      <div
-        className="absolute inset-0 rounded-xl blur-md opacity-40 group-hover:opacity-70 transition-opacity"
-        style={{ backgroundColor: color, width: size + 8, height: size + 8, top: -4, left: -4 }}
-      />
-      {/* Badge */}
-      <div
-        className="relative flex items-center justify-center rounded-xl font-black text-white shadow-lg border border-white/20 backdrop-blur-sm"
-        style={{
-          width: size, height: size,
-          backgroundColor: color + "dd",
-          fontSize: size * 0.38,
-          letterSpacing: "-0.03em",
-        }}
-      >
-        {label}
-      </div>
-    </motion.div>
-  </motion.div>
-);
-
-// â”€â”€â”€ Tiny floating shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-const OrbitalShape = ({
-  type, cx, cy, r, color, delay, prefersReducedMotion,
-}: {
-  key?: string | number;
-  type: string; cx: string; cy: string; r: number;
-  color: string; delay: number; prefersReducedMotion: boolean | null;
-}) => {
-  const shapes: Record<string, React.ReactNode> = {
-    circle:   <div className="rounded-full border-2" style={{ width: r * 2, height: r * 2, borderColor: color }} />,
-    square:   <div className="rounded-sm border-2 rotate-12" style={{ width: r * 2, height: r * 2, borderColor: color }} />,
-    diamond:  <div className="border-2 rotate-45" style={{ width: r * 2, height: r * 2, borderColor: color }} />,
-    triangle: (
-      <div style={{ width: 0, height: 0,
-        borderLeft: `${r}px solid transparent`,
-        borderRight: `${r}px solid transparent`,
-        borderBottom: `${r * 1.7}px solid ${color}`,
-        opacity: 0.7,
-      }} />
-    ),
-    plus: (
-      <div className="relative" style={{ width: r * 2, height: r * 2 }}>
-        <div className="absolute" style={{ width: 2, height: r * 2, backgroundColor: color, left: r - 1 }} />
-        <div className="absolute" style={{ height: 2, width: r * 2, backgroundColor: color, top: r - 1 }} />
-      </div>
-    ),
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: delay + 1.2, duration: 0.6 }}
-      style={{ left: cx, top: cy, position: "absolute", zIndex: 1, transform: "translate(-50%, -50%)" }}
-    >
-      <motion.div
-        animate={!prefersReducedMotion ? { y: [0, -10, 0], x: [0, 4, 0] } : {}}
-        transition={{ duration: 4 + delay * 0.7, repeat: Infinity, ease: "easeInOut" }}
-        style={{ opacity: 0.6 }}
-      >
-        {shapes[type] ?? shapes.circle}
-      </motion.div>
-    </motion.div>
-  );
-};
-
-// â”€â”€â”€ Text scramble hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&";
-
-function useTextScramble(target: string, trigger: boolean) {
-  const [display, setDisplay] = useState(target);
-  const frame = useRef(0);
-  const raf = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!trigger) return;
-    let iteration = 0;
-    const total = target.length * 3;
-    const animate = () => {
-      setDisplay(
-        target
-          .split("")
-          .map((char, i) => {
-            if (char === " ") return " ";
-            if (i < Math.floor(iteration / 3)) return char;
-            return CHARS[Math.floor(Math.random() * CHARS.length)];
-          })
-          .join("")
-      );
-      iteration++;
-      if (iteration < total) {
-        raf.current = requestAnimationFrame(animate);
-      } else {
-        setDisplay(target);
-      }
-    };
-    cancelAnimationFrame(raf.current!);
-    raf.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(raf.current!);
-  }, [trigger, target]);
-
-  return display;
-}
-
-// â”€â”€â”€ Cursor follower (desktop only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-const CursorGlow = () => {
-  const x = useMotionValue(-200);
-  const y = useMotionValue(-200);
-  const springX = useSpring(x, { stiffness: 80, damping: 20 });
-  const springY = useSpring(y, { stiffness: 80, damping: 20 });
-
-  useEffect(() => {
-    const move = (e: MouseEvent) => { x.set(e.clientX); y.set(e.clientY); };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, [x, y]);
-
-  return (
-    <motion.div
-      className="pointer-events-none fixed z-0 hidden md:block"
-      style={{
-        left: springX, top: springY,
-        x: "-50%", y: "-50%",
-        width: 320, height: 320,
-        background: "radial-gradient(circle, rgba(168,85,247,0.10) 0%, transparent 70%)",
-        borderRadius: "50%",
-      }}
-    />
-  );
-};
-
-// â”€â”€â”€ Main Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+type Fly = { x: number; y: number; vx: number; vy: number; ph: number };
+type Flight = { x: number; y: number; k: number };
 
 export const Hero = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [nameHovered, setNameHovered] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const layers = useRef<(HTMLCanvasElement | null)[]>([]);
+  const nameRef = useRef<HTMLDivElement>(null);
+  const meLayerRef = useRef<HTMLDivElement>(null);
+  const roleRef = useRef<HTMLDivElement>(null);
+  const meBoxRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
+  const [me, setMe] = useState({ left: 0, top: 0, scale: 2, ready: false, mobile: false });
+  const [caught, setCaught] = useState(0);
+  const [mood, setMood] = useState<Mood>("idle");
+  const [bubble, setBubble] = useState("");
+  const [clock, setClock] = useState(() => dharamshalaTime());
+
+  const s = useRef({
+    w: 0, h: 0, scene: 0, flies: [] as Fly[], flights: [] as Flight[],
+    px: 0.5, py: 0.5, mx: -999, my: -999, visible: true, raf: 0, caught: 0, line: 0,
+    sprite: null as HTMLCanvasElement | null,
   });
+  const bubbleTimer = useRef<number | undefined>(undefined);
 
-  const opacity   = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
-  const translateY = useTransform(scrollYProgress, [0, 0.65], [0, -60]);
+  const say = useCallback((text: string) => {
+    setBubble(text);
+    setMood("happy");
+    window.clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = window.setTimeout(() => { setBubble(""); setMood("idle"); }, 3000);
+  }, []);
 
-  const kreshantDisplay = useTextScramble("KRESHANT", nameHovered);
-  const kumarDisplay    = useTextScramble("KUMAR",    nameHovered);
+  /* ── Parallax: move each layer by its depth ── */
+  const place = useCallback(() => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const b = sec.getBoundingClientRect();
+    const st = s.current;
+    const sp = clamp(-b.top / Math.max(b.height, 1));
+    const mv = reduced ? 0 : 1;
+    const t = (d: number) =>
+      `translate3d(${(0.5 - st.px) * d * 36 * mv}px, ${((0.5 - st.py) * d * 14 + sp * d * 130) * mv}px, 0)`;
+    layers.current.forEach((cv, i) => { if (cv) cv.style.transform = t(DEPTH[i]); });
+    if (nameRef.current) nameRef.current.style.transform = t(0.16);
+    if (roleRef.current) roleRef.current.style.transform = t(0.16);
+    if (meLayerRef.current) meLayerRef.current.style.transform = t(1);
+  }, [reduced]);
 
-  const handleDownload = () => {
-    setIsDownloading(true);
-    setTimeout(() => setIsDownloading(false), 3000);
+  /* ── Paint the scene once per size ── */
+  const paint = useCallback(() => {
+    const sec = sectionRef.current;
+    const fx = fxRef.current;
+    if (!sec || !fx) return;
+    const b = sec.getBoundingClientRect();
+    const w = b.width, h = b.height, m = w < 768;
+    // On phones the card sits below the scene, so the scene is the top padding.
+    const scene = m ? parseFloat(getComputedStyle(sec).paddingTop) || h : h;
+    const W = w * 1.08, H = h * 1.08, R = scene * 1.08;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ctx = layers.current.map((cv) => {
+      if (!cv) return null;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      const c = cv.getContext("2d");
+      c?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return c;
+    });
+    fx.width = Math.round(w * dpr);
+    fx.height = Math.round(h * dpr);
+    fx.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const [c0, c1, c2, c3] = ctx;
+    if (!c0 || !c1 || !c2 || !c3) return;
+    const r = rng(12);
+    const B = m ? [0.5, 0.6, 0.78] : [0.56, 0.68, 0.88];
+
+    // Sky, stars and moon
+    let g = c0.createLinearGradient(0, 0, 0, R);
+    g.addColorStop(0, "#0d1238");
+    g.addColorStop(0.55, "#28357a");
+    g.addColorStop(0.9, "#4d5598");
+    c0.fillStyle = g;
+    c0.fillRect(0, 0, W, H);
+    for (let i = 0; i < W / 5; i++) {
+      c0.globalAlpha = 0.25 + r() * 0.65;
+      c0.fillStyle = r() > 0.82 ? "#ffe9b8" : "#f1eeff";
+      c0.beginPath();
+      c0.ellipse(r() * W, r() * R * 0.66, 0.6 + r() * 1.5, 0.6 + r() * 1.2, r() * 3, 0, 7);
+      c0.fill();
+    }
+    c0.globalAlpha = 1;
+    const mx = W * (m ? 0.82 : 0.8), my = R * (m ? 0.1 : 0.16), mr = Math.min(W, R) * (m ? 0.07 : 0.075);
+    g = c0.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 4.2);
+    g.addColorStop(0, "#fff1d04a");
+    g.addColorStop(1, "#fff1d000");
+    c0.fillStyle = g;
+    c0.fillRect(0, 0, W, H);
+    c0.fillStyle = "#f8ecd2";
+    c0.beginPath();
+    c0.arc(mx, my, mr, 0, 7);
+    c0.fill();
+    for (let i = 0; i < 90; i++) {
+      const a = r() * 7, d = Math.sqrt(r()) * mr * 0.9;
+      c0.fillStyle = ["#fff8e6", "#eedcb0", "#ffe8c0"][i % 3];
+      c0.beginPath();
+      c0.ellipse(mx + Math.cos(a) * d, my + Math.sin(a) * d, 2 + r() * 5, 1.5 + r() * 3, r() * 3, 0, 7);
+      c0.fill();
+    }
+    grain(c0, W, H, 0.28);
+
+    const hill = (c: CanvasRenderingContext2D, base: number, amp: number, seed: number, step: number, col: string, dab: string, rim: string) => {
+      const p = ridge(W, R * base, R * amp, seed, step);
+      ridgePath(c, p, H + 30);
+      c.fillStyle = col;
+      c.fill();
+      c.save();
+      ridgePath(c, p, H + 30);
+      c.clip();
+      c.lineCap = "round";
+      for (let i = 0; i < W * 0.3; i++) {
+        const x = r() * W, y0 = ridgeY(p, x), y = y0 + r() * (H - y0);
+        c.strokeStyle = dab;
+        c.globalAlpha = 0.2 + r() * 0.4;
+        c.lineWidth = 3 + r() * 6;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + 8 + r() * 16, y - 2 - r() * 5);
+        c.stroke();
+      }
+      c.restore();
+      c.globalAlpha = 0.55;
+      ridgePath(c, p, H + 30);
+      c.strokeStyle = rim;
+      c.lineWidth = 2;
+      c.stroke();
+      c.globalAlpha = 1;
+      return p;
+    };
+    const pine = (c: CanvasRenderingContext2D, x: number, y: number, ph: number, col: string) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x, y - ph);
+      c.quadraticCurveTo(x + ph * 0.12, y - ph * 0.5, x + ph * 0.24, y);
+      c.lineTo(x - ph * 0.24, y);
+      c.quadraticCurveTo(x - ph * 0.12, y - ph * 0.5, x, y - ph);
+      c.fill();
+    };
+
+    // Far range with snowy peaks (the Dhauladhars behind Dharamshala)
+    let p: Pt[] = hill(c1, B[0], 0.15, 3, m ? 120 : 170, "#384890", "#495fa6", "#aeb8f0");
+    c1.save();
+    ridgePath(c1, p, H + 30);
+    c1.clip();
+    for (let i = 1; i < p.length; i++) {
+      const [x, y] = p[i];
+      if (y < R * (B[0] - 0.08)) {
+        c1.fillStyle = "#dfe2ff55";
+        c1.beginPath();
+        c1.moveTo(x, y);
+        c1.lineTo(x + 26, y + 18);
+        c1.lineTo(x + 8, y + 14);
+        c1.lineTo(x - 4, y + 24);
+        c1.lineTo(x - 24, y + 16);
+        c1.fill();
+      }
+    }
+    c1.restore();
+    grain(c1, W, H, 0.2);
+
+    // Middle hills: deodars and houses with lit windows
+    p = hill(c2, B[1], 0.12, 8, 150, "#253d7a", "#385494", "#7f90d8");
+    for (let x = 0; x < W; x += 40 + r() * 110) pine(c2, x, ridgeY(p, x) + 8, 46 + r() * 50, "#1a3266");
+    for (let x = W * 0.12; x < W; x += 260 + r() * 280) {
+      const y = ridgeY(p, x + 20) + 8, k = m ? 0.7 : 1;
+      c2.fillStyle = "#b5aedb";
+      c2.fillRect(x, y - 26 * k, 40 * k, 26 * k);
+      c2.fillStyle = "#654c97";
+      c2.beginPath();
+      c2.moveTo(x - 6 * k, y - 24 * k);
+      c2.lineTo(x + 20 * k, y - 44 * k);
+      c2.lineTo(x + 46 * k, y - 24 * k);
+      c2.fill();
+      g = c2.createRadialGradient(x + 13 * k, y - 15 * k, 0, x + 13 * k, y - 15 * k, 40 * k);
+      g.addColorStop(0, "#ffd27a80");
+      g.addColorStop(1, "#ffd27a00");
+      c2.fillStyle = g;
+      c2.fillRect(x - 40 * k, y - 60 * k, 100 * k, 90 * k);
+      c2.fillStyle = "#f4c25a";
+      c2.fillRect(x + 8 * k, y - 19 * k, 10 * k, 9 * k);
+    }
+    grain(c2, W, H, 0.2);
+
+    // Near meadow with small flowers
+    p = hill(c3, B[2], 0.05, 21, 130, "#16304f", "#23456a", "#6f86c8");
+    for (let i = 0; i < W / 10; i++) {
+      const x = r() * W, y0 = ridgeY(p, x), y = y0 + 10 + r() * Math.max(10, H - y0 - 10);
+      c3.strokeStyle = "#2f5a6a";
+      c3.lineWidth = 1.5;
+      c3.beginPath();
+      c3.moveTo(x, y + 14);
+      c3.quadraticCurveTo(x + 3, y + 6, x, y);
+      c3.stroke();
+      c3.fillStyle = ["#f6ecd8", "#e9a8c0", "#f4c25a", "#c2b6f2"][i % 4];
+      for (let k = 0; k < 5; k++) {
+        c3.beginPath();
+        c3.ellipse(x + Math.cos(k * 1.26) * 3.4, y + Math.sin(k * 1.26) * 3.4, 3, 2.1, k * 1.26, 0, 7);
+        c3.fill();
+      }
+    }
+
+    // A rock for him to sit on, warmed by the jar
+    let scale = m ? 2 : h >= 860 ? 3 : 2;
+    let sw = SPRITE_W * scale, sh = SPRITE_H * scale;
+    const cx = W * (m ? 0.55 : 0.79);
+    let gy = ridgeY(p, cx) + (m ? 18 : 22);
+    // On phones the name is stacked; never let the figure cover it.
+    const title = roleRef.current?.querySelector(".nt-role") ?? nameRef.current?.querySelector(".nt-namebox");
+    if (m && title) {
+      const nameBottom = title.getBoundingClientRect().bottom - b.top + h * 0.04 + 12;
+      if (gy - sh < nameBottom) { scale = 1.5; sw = SPRITE_W * scale; sh = SPRITE_H * scale; }
+      if (gy - sh < nameBottom) gy = nameBottom + sh;
+    }
+    c3.fillStyle = "#22355c";
+    c3.beginPath();
+    c3.ellipse(cx, gy, sw * 0.5, sh * 0.06, 0, 0, 7);
+    c3.fill();
+    c3.fillStyle = "#2f4577";
+    c3.beginPath();
+    c3.ellipse(cx - sw * 0.05, gy - sh * 0.02, sw * 0.38, sh * 0.035, 0, 0, 7);
+    c3.fill();
+    g = c3.createRadialGradient(cx + sw * 0.38, gy - sh * 0.12, 0, cx + sw * 0.38, gy - sh * 0.12, sw * 0.6);
+    g.addColorStop(0, "#ffcf7a55");
+    g.addColorStop(1, "#ffcf7a00");
+    c3.globalCompositeOperation = "screen";
+    c3.fillStyle = g;
+    c3.fillRect(cx - sw, gy - sh, sw * 2, sh * 1.4);
+    c3.globalCompositeOperation = "source-over";
+    grain(c3, W, H, 0.2);
+
+    setMe({ left: cx - sw / 2, top: gy - sh, scale, ready: true, mobile: m });
+
+    const st = s.current;
+    st.w = w; st.h = h; st.scene = scene;
+    const n = m ? 8 : 14;
+    st.flies = Array.from({ length: n }, () => newFly(w, scene));
+    if (!st.sprite) st.sprite = glowSprite("#ffe08a");
+    place();
+  }, [place]);
+
+  /* ── Firefly loop (paused when the hero is off screen) ── */
+  useEffect(() => {
+    const st = s.current;
+    const fx = fxRef.current;
+    const loop = (t: number) => {
+      st.raf = 0;
+      const c = fx?.getContext("2d");
+      if (!c || !st.sprite || !st.visible) return;
+      c.clearRect(0, 0, st.w, st.h);
+      for (const q of st.flies) {
+        q.vx += (Math.random() - 0.5) * 0.08;
+        q.vy += (Math.random() - 0.5) * 0.08;
+        const dx = st.mx - q.x, dy = st.my - q.y, d = Math.hypot(dx, dy);
+        if (d < 200 && d > 24) { q.vx += (dx / d) * 0.018; q.vy += (dy / d) * 0.018; }
+        q.vx *= 0.97; q.vy *= 0.97;
+        q.x += q.vx; q.y += q.vy;
+        if (q.x < 0) q.x = st.w;
+        if (q.x > st.w) q.x = 0;
+        if (q.y < st.scene * 0.3) q.vy += 0.05;
+        if (q.y > st.scene) q.vy -= 0.06;
+        const b = 0.4 + 0.6 * Math.max(0, Math.sin(t / 520 + q.ph));
+        const z = 22 * b + 6;
+        c.globalAlpha = b * 0.9;
+        c.drawImage(st.sprite, q.x - z / 2, q.y - z / 2, z, z);
+      }
+      c.globalAlpha = 1;
+      const target = jarTarget();
+      for (const f of st.flights) {
+        f.k = Math.min(1, f.k + 0.024);
+        const k = f.k * f.k * (3 - 2 * f.k);
+        const [ex, ey] = target;
+        const cx = (f.x + ex) / 2, cy = Math.min(f.y, ey) - 120;
+        const x = (1 - k) * (1 - k) * f.x + 2 * (1 - k) * k * cx + k * k * ex;
+        const y = (1 - k) * (1 - k) * f.y + 2 * (1 - k) * k * cy + k * k * ey;
+        c.drawImage(st.sprite, x - 15, y - 15, 30, 30);
+      }
+      const landed = st.flights.filter((f) => f.k >= 1).length;
+      if (landed) {
+        st.flights = st.flights.filter((f) => f.k < 1);
+        addCatch(landed);
+      }
+      st.raf = requestAnimationFrame(loop);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      st.visible = e.isIntersecting;
+      if (st.visible && !reduced && !st.raf) st.raf = requestAnimationFrame(loop);
+    });
+    if (sectionRef.current) io.observe(sectionRef.current);
+    return () => { io.disconnect(); cancelAnimationFrame(st.raf); st.raf = 0; };
+    // jarTarget and addCatch read refs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+
+  /* ── Size, scroll and clock ── */
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    let lastW = 0;
+    let lastH = 0;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      // Phones change height as the address bar hides; only repaint on real changes.
+      if (Math.abs(width - lastW) < 1 && Math.abs(height - lastH) < 120) return;
+      lastW = width;
+      lastH = height;
+      paint();
+    });
+    ro.observe(sec);
+    let sr = 0;
+    const onScroll = () => { if (!sr) sr = requestAnimationFrame(() => { sr = 0; if (s.current.visible) place(); }); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const clockId = window.setInterval(() => setClock(dharamshalaTime()), 30000);
+    return () => { ro.disconnect(); window.removeEventListener("scroll", onScroll); window.clearInterval(clockId); };
+  }, [paint, place]);
+
+  useEffect(() => () => window.clearTimeout(bubbleTimer.current), []);
+
+  function jarTarget(): [number, number] {
+    const sec = sectionRef.current?.getBoundingClientRect();
+    const box = meBoxRef.current?.getBoundingClientRect();
+    if (!sec || !box) return [0, 0];
+    return [
+      box.left - sec.left + (JAR_CENTER.x * box.width) / SPRITE_W,
+      box.top - sec.top + (JAR_CENTER.y * box.height) / SPRITE_H,
+    ];
+  }
+
+  function addCatch(n: number) {
+    const st = s.current;
+    st.caught = Math.min(JAR_GOAL, st.caught + n);
+    setCaught(st.caught);
+    if (st.caught >= JAR_GOAL) say("A full jar. Thank you!");
+    else if (st.caught === 1) say("Thank you! A few more?");
+    else say(`${st.caught} of ${JAR_GOAL}.`);
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const b = sec.getBoundingClientRect();
+    const st = s.current;
+    st.mx = e.clientX - b.left;
+    st.my = e.clientY - b.top;
+    if (e.pointerType === "mouse") {
+      st.px = st.mx / b.width;
+      st.py = st.my / b.height;
+      place();
+    }
+  };
+
+  const onSceneClick = (e: ReactMouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest("a, button, .nt-herocard")) return;
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const st = s.current;
+    if (st.caught + st.flights.length >= JAR_GOAL) return;
+    const b = sec.getBoundingClientRect();
+    const x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = -1, bd = 52;
+    st.flies.forEach((q, i) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = i; } });
+    if (best < 0) return;
+    const q = st.flies[best];
+    st.flies[best] = newFly(st.w, st.scene);
+    if (reduced) addCatch(1);
+    else st.flights.push({ x: q.x, y: q.y, k: 0 });
+  };
+
+  const poke = () => {
+    const st = s.current;
+    say(LINES[st.line++ % LINES.length]);
   };
 
   return (
-    <>
-      <CursorGlow />
-
-      <section
-        ref={containerRef}
-        aria-label="Hero - Kreshant Kumar, Graphic Designer"
-        className="relative min-h-[100svh] flex items-center justify-center overflow-hidden
-          pt-[72px] pb-20 md:pb-28
-          bg-[#faf7f2]"
-      >
-        {/* â”€â”€ BACKGROUND â”€â”€ */}
-        <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden>
-          {/* Grain texture via SVG filter */}
-          <svg width="0" height="0" className="absolute">
-            <filter id="grain">
-              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
-              <feColorMatrix type="saturate" values="0" />
-              <feBlend in="SourceGraphic" mode="multiply" />
-            </filter>
-          </svg>
-          <div className="absolute inset-0 opacity-[0.04]" style={{ filter: "url(#grain)", background: "#000" }} />
-
-          {/* Ambient blobs */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] md:w-[700px] h-[340px]
-            bg-gradient-to-br from-purple-200/30 via-pink-100/20 to-transparent
-            blur-[100px] rounded-full" />
-          <div className="absolute bottom-0 left-1/4 w-[300px] md:w-[500px] h-[300px]
-            bg-gradient-to-tr from-violet-200/25 to-transparent blur-[80px] rounded-full" />
-          <div className="absolute bottom-1/4 right-0 w-[250px] md:w-[400px] h-[250px]
-            bg-gradient-to-tl from-amber-100/30 to-transparent blur-[70px] rounded-full" />
-
-          {/* Subtle grid lines */}
-          <div
-            className="absolute inset-0 opacity-[0.03]"
-            style={{
-              backgroundImage: `
-                linear-gradient(#8b5cf6 1px, transparent 1px),
-                linear-gradient(90deg, #8b5cf6 1px, transparent 1px)
-              `,
-              backgroundSize: "60px 60px",
-            }}
-          />
-        </div>
-
-        {/* â”€â”€ DESIGN TOOL BADGES (behind name) â”€â”€ */}
-        <div className="absolute inset-0 z-[2] pointer-events-none hidden sm:block" aria-hidden>
-          {DESIGN_TOOLS.map((t) => (
-            <ToolBadge key={t.label} {...t} prefersReducedMotion={prefersReducedMotion} />
-          ))}
-        </div>
-
-        {/* â”€â”€ ORBITAL SHAPES â”€â”€ */}
-        <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
-          {ORBITAL_SHAPES.map((s, i) => (
-            <OrbitalShape key={i} {...s} prefersReducedMotion={prefersReducedMotion} />
-          ))}
-        </div>
-
-        {/* â”€â”€ CONTENT â”€â”€ */}
-        <motion.div
-          style={{ opacity, y: translateY }}
-          className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 text-center"
-        >
-          {/* Availability pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 mb-7 md:mb-10
-              px-4 py-1.5 rounded-full
-              bg-white/80 backdrop-blur-md
-              border border-purple-200/60 shadow-sm
-              text-[10px] md:text-xs uppercase tracking-[0.18em] font-mono text-purple-700"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-500" />
-            </span>
-            Available for Freelance
-          </motion.div>
-
-          {/* â”€â”€ NAME â”€â”€ */}
-          <div
-            className="mb-4 md:mb-6 relative"
-            onMouseEnter={() => !prefersReducedMotion && setNameHovered(true)}
-            onMouseLeave={() => setNameHovered(false)}
-          >
-            {/* Background "DESIGN" watermark text */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8, duration: 1 }}
-              aria-hidden
-              className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
-            >
-              <span
-                className="font-black text-[clamp(1.2rem,8vw,5rem)] tracking-[0.5em] uppercase"
-                style={{
-                  color: "transparent",
-                  WebkitTextStroke: "1px rgba(139,92,246,0.10)",
-                  letterSpacing: "0.45em",
-                }}
-              >
-                DESIGNER
-              </span>
-            </motion.div>
-
-            <h1 className="font-display font-black leading-[0.88] tracking-tight select-none">
-              {/* KRESHANT */}
-              <motion.span
-                className="block"
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span
-                  className="text-[clamp(3rem,11vw,8.5rem)] text-[#111111]"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  {prefersReducedMotion ? "KRESHANT" : kreshantDisplay}
+    <section
+      ref={sectionRef}
+      id="home"
+      aria-labelledby="hero-name"
+      className="nt-hero"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => { s.current.mx = -999; s.current.my = -999; }}
+      onClick={onSceneClick}
+    >
+      <div className="nt-stage">
+        <canvas ref={(el) => { layers.current[0] = el; }} className="nt-layer" aria-hidden />
+        <div ref={nameRef} className="nt-namewrap">
+          <div className="nt-namebox">
+            <h1 id="hero-name" className="nt-name" aria-label="Kreshant Kumar">
+              {["Kreshant", "Kumar"].map((word, w) => (
+                <span key={word} className="nt-word" aria-hidden>
+                  {word.split("").map((ch, i) => (
+                    <span key={i} className="nt-ch" style={{ ["--i" as string]: w * 8 + i }}>{ch}</span>
+                  ))}
                 </span>
-              </motion.span>
-
-              {/* KUMAR â€” outline style */}
-              <motion.span
-                className="block"
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span
-                  className="text-[clamp(3rem,11vw,8.5rem)]"
-                  style={{
-                    color: "transparent",
-                    WebkitTextStroke: "2px #7c3aed",
-                    fontFamily: "'Space Grotesk', sans-serif",
-                  }}
-                >
-                  {prefersReducedMotion ? "KUMAR" : kumarDisplay}
-                </span>
-              </motion.span>
+              ))}
             </h1>
-
-            {/* Hover hint */}
-            <AnimatePresence>
-              {!nameHovered && !prefersReducedMotion && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ delay: 2.5 }}
-                  className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px]
-                    text-purple-400 tracking-widest uppercase font-mono whitespace-nowrap"
-                >
-                  hover to glitch
-                </motion.p>
-              )}
-            </AnimatePresence>
           </div>
-
-          {/* Role */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="mt-8 text-[10px] sm:text-xs md:text-sm tracking-[0.4em] uppercase
-              text-purple-600 font-semibold"
-          >
-            [ Graphic Designer ]
-          </motion.p>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed
-              text-neutral-600 px-2 font-light"
-          >
-            I design bold, concept-driven visuals that blend culture, emotion,
-            and digital aesthetics. From glitchy experiments to meaningful visual
-            stories - ideas that feel something.
-          </motion.p>
-
-          {/* â”€â”€ CTAs â”€â”€ */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-10 md:mt-12 flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            {/* PRIMARY */}
-            <motion.a
-              href="#contact"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className="group relative px-7 py-3.5 md:px-9 md:py-4 rounded-full
-                font-semibold text-sm md:text-base text-white overflow-hidden
-                shadow-[0_4px_24px_rgba(124,58,237,0.35)]
-                hover:shadow-[0_6px_32px_rgba(124,58,237,0.5)]
-                transition-shadow duration-300 flex items-center gap-2.5"
-              style={{
-                background: "linear-gradient(135deg, #7c3aed, #a855f7, #c084fc)",
-              }}
-              aria-label="Let's work together - jump to contact"
-            >
-              {/* shine sweep */}
-              <span
-                className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%]
-                  transition-transform duration-700 ease-in-out
-                  bg-gradient-to-r from-transparent via-white/25 to-transparent"
+        </div>
+        <canvas ref={(el) => { layers.current[1] = el; }} className="nt-layer" aria-hidden />
+        <canvas ref={(el) => { layers.current[2] = el; }} className="nt-layer" aria-hidden />
+        <canvas ref={(el) => { layers.current[3] = el; }} className="nt-layer" aria-hidden />
+        <div ref={meLayerRef} className="nt-layer nt-melayer">
+          {me.ready && (
+            <div ref={meBoxRef} className="nt-mebox" style={{ left: me.left, top: me.top }}>
+              <MiniMe
+                scale={me.scale}
+                jar={caught}
+                mood={mood}
+                onPoke={poke}
+                label="Say hi to pixel Kreshant"
               />
-              <span className="relative">Let's Work Together</span>
-              <ArrowUpRight
-                className="relative w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-              />
-            </motion.a>
-
-            {/* SECONDARY */}
-            <motion.a
-              href="/doc/Kreshant_Fresher_Designer_CV.pdf"
-              download
-              onClick={handleDownload}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className="group px-7 py-3.5 md:px-9 md:py-4 rounded-full
-                font-semibold text-sm md:text-base
-                border border-purple-300 bg-white/80 backdrop-blur-sm
-                text-purple-700 hover:bg-white hover:border-purple-400
-                shadow-sm hover:shadow-md
-                transition-all duration-200
-                flex items-center gap-2.5"
-              aria-label="Download Kreshant Kumar's graphic design resume"
-            >
-              <Download
-                className={`w-4 h-4 md:w-5 md:h-5 text-purple-500
-                  ${isDownloading && !prefersReducedMotion ? "animate-bounce" : ""}`}
-              />
-              <span>{isDownloading ? "Downloading..." : "Download Resume"}</span>
-            </motion.a>
-          </motion.div>
-
-          {/* Scroll indicator */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.8 }}
-            className="mt-16 md:mt-20 flex flex-col items-center gap-2"
-            aria-hidden
+            </div>
+          )}
+          <p
+            className={`nt-bubble ${bubble ? "is-on" : ""}`}
+            aria-live="polite"
+            style={{
+              left: me.mobile ? Math.max(12, me.left - 10) : me.left + SPRITE_W * me.scale * 0.42,
+              top: me.top - 18,
+            }}
           >
-            <span className="text-[10px] uppercase tracking-[0.25em] text-neutral-400 font-mono">
-              Scroll
+            {bubble}
+          </p>
+        </div>
+        {/* Same box as the name, in front of the hills, so the subtitle is never covered. */}
+        <div ref={roleRef} className="nt-namewrap nt-namewrap-front">
+          <div className="nt-namebox">
+            <span className="nt-name nt-ghost" aria-hidden>
+              <span className="nt-word">Kreshant</span><span className="nt-word">Kumar</span>
             </span>
-            <motion.div
-              animate={!prefersReducedMotion ? { y: [0, 8, 0] } : {}}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="w-px h-8 bg-gradient-to-b from-purple-400 to-transparent"
-            />
-          </motion.div>
-        </motion.div>
-      </section>
-    </>
+            <p className="nt-role">Graphic designer</p>
+          </div>
+        </div>
+        <canvas ref={fxRef} className="nt-fx" aria-hidden />
+      </div>
+
+      <div className="nt-herocard">
+        <p className="nt-status">
+          <span><span className="nt-dot" aria-hidden />Available for freelance</span>
+          <span>{clock} in Dharamshala</span>
+        </p>
+        <p className="nt-intro">
+          Graphic designer from Dharamshala, Himachal Pradesh. I design bold, concept-driven
+          visuals that blend culture, emotion and digital aesthetics.
+        </p>
+        <div className="nt-actions">
+          <a href="#work" className="nt-btn nt-btn-primary">See my work</a>
+          <a
+            href="/doc/Kreshant_Fresher_Designer_CV.pdf"
+            download
+            className="nt-btn nt-btn-ghost"
+            aria-label="Download my resume (PDF)"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Resume
+          </a>
+        </div>
+        <p className="nt-tip font-pixel">
+          Tip: tap the fireflies, or say hi to the pixel me.
+        </p>
+      </div>
+    </section>
   );
 };
+
+function newFly(w: number, scene: number): Fly {
+  return { x: Math.random() * w, y: scene * (0.3 + Math.random() * 0.62), vx: 0, vy: 0, ph: Math.random() * 9 };
+}
 
 export default Hero;

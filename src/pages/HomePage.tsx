@@ -1,61 +1,39 @@
-import { motion, useScroll, useSpring } from "motion/react";
-import { Navbar } from "../components/Navbar";
+import { useEffect } from "react";
+import { NightNav } from "../components/home/NightNav";
 import { Hero } from "../components/Hero";
-import { Projects } from "../components/Projects";
+import { SelectedWork } from "../components/home/SelectedWork";
 import { About } from "../components/About";
-import { InstagramCarousel } from "../components/InstagramCarousel";
+import { InstagramGallery } from "../components/home/InstagramGallery";
 import { Contact } from "../components/Contact";
-import { Footer } from "../components/Footer";
-import { LoadingScreen } from "../components/LoadingScreen";
-import SketchbookPortal from "../components/SketchbookPortal";
+import { HomeFooter } from "../components/home/HomeFooter";
+import { Scenery } from "../components/home/Scenery";
+import { useSmoothScroll } from "../components/home/smoothScroll";
 
+// Homepage: a night in the hills above Dharamshala.
+// The shared Navbar and Footer are still used by the project pages.
 export const HomePage = () => {
-  const { scrollYProgress } = useScroll();
-
-  // Spring-smoothed scroll progress for the reading indicator
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  useSmoothScroll();
+  // Lets shared, fixed elements (like the back-to-top button) match the night theme.
+  useEffect(() => {
+    document.body.classList.add("is-night");
+    return () => document.body.classList.remove("is-night");
+  }, []);
 
   return (
-    <>
-      {/* Loading screen — renders independently, fades out on mount */}
-      <LoadingScreen />
-
-      <main
-        className="relative bg-cream"
-        aria-label="Kreshant Kumar — Graphic Designer Portfolio"
-      >
-        {/* ── Reading progress bar ── */}
-        <motion.div
-          className="fixed top-0 left-0 right-0 h-0.5 z-70 origin-left pointer-events-none"
-          style={{
-            scaleX,
-            background: "linear-gradient(90deg, #7c3aed, #a855f7, #c084fc)",
-          }}
-          aria-hidden
-        />
-
-        <Navbar />
-
-        {/* ── Page sections ── */}
-        <Hero />
-        <Projects />
-        <About />
-        <InstagramCarousel />
-        <Contact />
-        <SketchbookPortal/>
-        <Footer />
-
-        {/* ── Global grain overlay ── */}
-        {/* Static, no animation — grain animating causes repaints every frame */}
-        <div
-          className="fixed inset-0 pointer-events-none z-80 bg-grain opacity-[0.035]"
-          aria-hidden
-        />
-      </main>
-    </>
+  <div className="night">
+    <a href="#main" className="nt-skip">Skip to content</a>
+    <NightNav />
+    <main id="main" tabIndex={-1} aria-label="Kreshant Kumar, graphic designer portfolio">
+      <Hero />
+      <Scenery kind="meadow" className="nt-meadowrun" />
+      <SelectedWork />
+      <About />
+      <InstagramGallery />
+      <Contact />
+    </main>
+    <HomeFooter />
+    {/* Static grain over the whole page; no animation, so no repaints. */}
+    <div className="nt-grain" aria-hidden />
+  </div>
   );
 };

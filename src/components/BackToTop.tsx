@@ -36,7 +36,7 @@ export const BackToTop = () => {
           whileHover={{ scale: prefersReducedMotion ? 1 : 1.08 }}
           whileTap={{   scale: 0.93 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60]
+          className="back-to-top fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60]
             w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center
             rounded-full
             bg-white/80 backdrop-blur-md
