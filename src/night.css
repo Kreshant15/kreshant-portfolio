@@ -197,7 +197,12 @@
 .nt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .nt-tip { margin: 16px 0 0; font-size: 13px; color: var(--saffron-soft); }
 @media (max-width: 767px) {
-  .nt-hero { height: auto; min-height: 0; padding: calc(100svh - 104px) 16px 24px; }
+  /* The scene takes what is left of the first screen above the card, so the name,
+     intro and "See my work" all show without scrolling. */
+  .nt-hero {
+    height: auto; min-height: 100svh; padding: 380px 16px 16px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
   .nt-namebox { top: 84px; translate: none; }
   .nt-name { white-space: normal; font-size: clamp(44px, 18.5vw, 110px); }
   .nt-word { display: block; }

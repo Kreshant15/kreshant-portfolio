@@ -15,6 +15,7 @@ import { FxImage } from "../components/project/FxImage";
 import { Lightbox, type BoxState, type Shot } from "../components/project/Lightbox";
 import { ProjectBar, nextProject } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "./antaryatra/antaryatra.css";
 
 const EMBER = "#ff8f6b";
@@ -22,6 +23,7 @@ const HERO = "/images/projects/antaryatra/ahero.webp";
 const paras = (t: string) => t.split("\n\n").filter(Boolean);
 
 export const AntaryatraProject = () => {
+  usePageFonts(PAGE_FONTS.antaryatra);
   const [sel, setSel] = useState(0);
   const [turn, setTurn] = useState(0);
   const [box, setBox] = useState<BoxState>(null);

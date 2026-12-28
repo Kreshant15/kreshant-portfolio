@@ -15,6 +15,7 @@ import { FxImage } from "../components/project/FxImage";
 import { Lightbox, type BoxState, type Shot } from "../components/project/Lightbox";
 import { ProjectBar, nextProject } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "./vexel/vexel.css";
 
 const project = projects.find((p) => p.id === "vexel")!;
@@ -30,6 +31,7 @@ const nameOf = (src: string) =>
   src.split("/").pop()!.replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ").replace(/(\d+)$/, " $1").replace(/\s+/g, " ").trim();
 
 export const VexelsProject = () => {
+  usePageFonts(PAGE_FONTS.vexel);
   const [box, setBox] = useState<BoxState>(null);
   const [sfx, setSfx] = useState(0);
   const next = nextProject("vexel");

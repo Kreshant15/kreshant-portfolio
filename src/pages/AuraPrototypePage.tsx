@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ProjectBar } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "../projects/aura/aura.css";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
@@ -360,6 +361,7 @@ export function AuraPrototypePage() {
     document.body.classList.add("is-night");
     return () => document.body.classList.remove("is-night");
   }, []);
+  usePageFonts(PAGE_FONTS.aura);
 
   useEffect(() => {
     if (!isPlaying || screen !== "player") return;

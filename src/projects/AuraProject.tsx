@@ -14,6 +14,7 @@ import { FxImage } from "../components/project/FxImage";
 import { Lightbox, type BoxState, type Shot } from "../components/project/Lightbox";
 import { ProjectBar, nextProject } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "./aura/aura.css";
 
 const project = projects.find((p) => p.id === "aura-app")!;
@@ -24,6 +25,7 @@ const paras = (text?: string) => (text ?? "").split("\n\n").filter(Boolean);
 const nameOf = (src: string) => src.split("/").pop()!.replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ");
 
 export const AuraProject = () => {
+  usePageFonts(PAGE_FONTS.aura);
   const [mood, setMood] = useState<MoodId>("serenity");
   const [box, setBox] = useState<BoxState>(null);
   const m = MOODS[mood];
