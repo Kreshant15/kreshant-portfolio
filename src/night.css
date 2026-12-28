@@ -138,7 +138,8 @@
 .nt-melayer { pointer-events: none; }
 .nt-mebox { position: absolute; pointer-events: auto; }
 .nt-namewrap { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
-.nt-namebox { position: absolute; left: max(20px, 4vw); right: max(20px, 4vw); top: 47%; translate: 0 -84%; }
+/* On short laptop screens the name moves up a little, so the card never covers "Graphic designer". */
+.nt-namebox { position: absolute; left: max(20px, 4vw); right: max(20px, 4vw); top: calc(47% - max(0px, (820px - 100svh) / 2)); translate: 0 -84%; }
 .nt-name {
   margin: 0; font-family: var(--font-clash); font-weight: 600;
   font-size: clamp(60px, 10.8vw, 196px); line-height: 0.88; letter-spacing: -0.035em; white-space: nowrap;

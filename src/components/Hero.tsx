@@ -78,7 +78,10 @@ export const Hero = () => {
     // On phones the card sits at the bottom of the first screen, so the scene is everything above it.
     const card = sec.querySelector<HTMLElement>(".nt-herocard");
     const scene = m ? (card?.offsetTop || parseFloat(getComputedStyle(sec).paddingTop) || h) : h;
-    const W = w * 1.08, H = h * 1.08, R = scene * 1.08;
+    // The hills keep the height they had when the scene filled the screen above the
+    // card's old spot, so they stay below the name even though the card now sits higher.
+    const hills = m ? Math.max(scene, window.innerHeight - 104) : scene;
+    const W = w * 1.08, H = h * 1.08, R = hills * 1.08;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const ctx = layers.current.map((cv) => {
       if (!cv) return null;
