@@ -1,12 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────
    FONTS
+   Site-wide fonts are linked in index.html, so they start downloading
+   with the page instead of after this file:
    Space Grotesk  — primary UI / body
-   Syne           — display / headings
-   Caveat         — handwritten accent (sketchbook)
-   JetBrains Mono — mono labels, tags, counters
+   Caveat         — handwritten accent
+   Pixelify Sans  — small pixel labels
+   Clash Display  — name and headings (Fontshare)
+   Fonts that only one case study uses load with that page
+   (see src/lib/pageFonts.ts).
 ───────────────────────────────────────────────────────────────── */
-/* Core font system (cleaned) */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Caveat:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Nunito:wght@400;600;700;800&family=Fredoka:wght@400;500;600;700&family=Bangers&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Noto+Sans+Devanagari:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap');
 
 /* Tailwind */
 @import "tailwindcss";
@@ -24,7 +26,7 @@
 
   /* Fonts */
   --font-sans:    "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Syne", sans-serif;
+  --font-display: "Syne", "Clash Display", "Space Grotesk", sans-serif;
   --font-mono:    "JetBrains Mono", monospace;
   --font-hand:    "Caveat", cursive;
   --font-devanagari: "Noto Sans Devanagari", sans-serif;

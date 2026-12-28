@@ -14,6 +14,7 @@ import { FxImage } from "../components/project/FxImage";
 import { Lightbox, type BoxState } from "../components/project/Lightbox";
 import { ProjectBar, nextProject } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "./pixel-era/pixel-era.css";
 
 const CYAN = "#5ad1f0";
@@ -22,6 +23,7 @@ const paras = (t: string) => t.split("\n\n").filter(Boolean);
 const two = (n: number) => String(n).padStart(2, "0");
 
 export const PixelEraProject = () => {
+  usePageFonts(PAGE_FONTS.pixelEra);
   const [ch, setCh] = useState(0);
   const [box, setBox] = useState<BoxState>(null);
   const next = nextProject("pixel-era");

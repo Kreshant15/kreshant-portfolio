@@ -1,15 +1,18 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { MotionConfig } from "motion/react";
+import { lazy, Suspense } from "react";
 import { HomePage } from "./pages/HomePage";
-import { ProjectsPage } from "./pages/ProjectsPage";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { BackToTop } from "./components/BackToTop";
-import SketchbookPage from './pages/SketchbookPage';
-import { AuraPrototypePage } from "./pages/AuraPrototypePage";
-import { ProjectRouter } from "./ProjectRouter";
-import { PostersPage } from "./pages/PostersPage";
+import { PageLoader, ProjectRouter } from "./ProjectRouter";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { Seo } from "./components/Seo";
+
+// Pages other than home load their code when they're opened.
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage })));
+const SketchbookPage = lazy(() => import("./pages/SketchbookPage"));
+const AuraPrototypePage = lazy(() => import("./pages/AuraPrototypePage").then((m) => ({ default: m.AuraPrototypePage })));
+const PostersPage = lazy(() => import("./pages/PostersPage").then((m) => ({ default: m.PostersPage })));
 
 
 export default function App() {
@@ -22,15 +25,17 @@ export default function App() {
         <Seo />
         <ScrollToTop />
         <BackToTop />
-        <Routes>
-          <Route path="/"          element={<HomePage />} />
-          <Route path="/aura"      element={<AuraPrototypePage />} />
-          <Route path="/projects"  element={<ProjectsPage />} />
-          <Route path="/projects/:id" element={<ProjectRouter />} />
-          <Route path="/sketchbook" element={<SketchbookPage />} />
-          <Route path="/posters" element={<PostersPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/"          element={<HomePage />} />
+            <Route path="/aura"      element={<AuraPrototypePage />} />
+            <Route path="/projects"  element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectRouter />} />
+            <Route path="/sketchbook" element={<SketchbookPage />} />
+            <Route path="/posters" element={<PostersPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </Router>
     </MotionConfig>
   );

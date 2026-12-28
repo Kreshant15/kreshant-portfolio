@@ -14,6 +14,7 @@ import { FxImage } from "../components/project/FxImage";
 import { Lightbox, type BoxState, type Shot } from "../components/project/Lightbox";
 import { ProjectBar, nextProject } from "../components/project/ProjectBar";
 import { HomeFooter } from "../components/home/HomeFooter";
+import { PAGE_FONTS, usePageFonts } from "../lib/pageFonts";
 import "./banana-quest/banana-quest.css";
 
 const BANANA = "#ffc94d";
@@ -22,6 +23,7 @@ const paras = (text: string) => text.split("\n\n").filter(Boolean);
 const labelOf = (src: string) => cs.screens.find((s) => s.src === src)?.label ?? "Screen";
 
 export const BananaQuestProject = () => {
+  usePageFonts(PAGE_FONTS.bananaQuest);
   const [box, setBox] = useState<BoxState>(null);
   const next = nextProject("banana-quest");
 

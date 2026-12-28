@@ -75,9 +75,13 @@ export const Hero = () => {
     if (!sec || !fx) return;
     const b = sec.getBoundingClientRect();
     const w = b.width, h = b.height, m = w < 768;
-    // On phones the card sits below the scene, so the scene is the top padding.
-    const scene = m ? parseFloat(getComputedStyle(sec).paddingTop) || h : h;
-    const W = w * 1.08, H = h * 1.08, R = scene * 1.08;
+    // On phones the card sits at the bottom of the first screen, so the scene is everything above it.
+    const card = sec.querySelector<HTMLElement>(".nt-herocard");
+    const scene = m ? (card?.offsetTop || parseFloat(getComputedStyle(sec).paddingTop) || h) : h;
+    // The hills keep the height they had when the scene filled the screen above the
+    // card's old spot, so they stay below the name even though the card now sits higher.
+    const hills = m ? Math.max(scene, window.innerHeight - 104) : scene;
+    const W = w * 1.08, H = h * 1.08, R = hills * 1.08;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const ctx = layers.current.map((cv) => {
       if (!cv) return null;
@@ -229,17 +233,55 @@ export const Hero = () => {
       }
     }
 
-    // A rock for him to sit on, warmed by the jar
-    let scale = m ? 2 : h >= 860 ? 3 : 2;
+    // A rock for him to sit on, warmed by the jar.
+    // Everything here is in layer space: the layers start 4% left of and above the section.
+    const ox = w * 0.04, oy = h * 0.04;
+    const base = m ? 2 : h >= 860 ? 3 : 2;
+    let scale = base;
     let sw = SPRITE_W * scale, sh = SPRITE_H * scale;
-    const cx = W * (m ? 0.55 : 0.79);
+    let cx = W * (m ? 0.55 : 0.79);
     let gy = ridgeY(p, cx) + (m ? 18 : 22);
-    // On phones the name is stacked; never let the figure cover it.
-    const title = roleRef.current?.querySelector(".nt-role") ?? nameRef.current?.querySelector(".nt-namebox");
-    if (m && title) {
-      const nameBottom = title.getBoundingClientRect().bottom - b.top + h * 0.04 + 12;
-      if (gy - sh < nameBottom) { scale = 1.5; sw = SPRITE_W * scale; sh = SPRITE_H * scale; }
-      if (gy - sh < nameBottom) gy = nameBottom + sh;
+    const size = (k: number) => { scale = k; sw = SPRITE_W * k; sh = SPRITE_H * k; };
+    if (m) {
+      // On phones the name is stacked; never let the figure cover it or sit on the card.
+      const title = roleRef.current?.querySelector(".nt-role") ?? nameRef.current?.querySelector(".nt-namebox");
+      if (title) {
+        const nameBottom = title.getBoundingClientRect().bottom - b.top + oy + 12;
+        const maxGy = scene + oy - 6;
+        const steps = [2, 1.5, 1.25, 1];
+        const fit = steps.find((k) => nameBottom + SPRITE_H * k <= maxGy) ?? 1;
+        size(fit);
+        gy = Math.min(Math.max(gy, nameBottom + sh), maxGy);
+      }
+    } else {
+      // On wide screens the name runs right across; keep his head clear of "Kumar".
+      const words = roleRef.current?.querySelectorAll(".nt-ghost .nt-word");
+      const last = words && words.length ? words[words.length - 1] : null;
+      if (last) {
+        const r = last.getBoundingClientRect();
+        const nameRight = r.right - b.left + ox + 16;
+        const nameBottom = r.bottom - b.top + oy + 14;
+        const maxCx = w + ox - 24;
+        const maxGy = h + oy - Math.max(28, h * 0.035);
+        const steps = [base, 2.5, 2, 1.5].filter((k, i, a) => k <= base && a.indexOf(k) === i);
+        for (const k of steps) {
+          size(k);
+          // Already clear of the name: leave him where the hill puts him.
+          if (cx - sw / 2 >= nameRight || gy - sh >= nameBottom) break;
+          // First try sliding him right, past the end of the name.
+          const rightCx = nameRight + sw / 2;
+          if (rightCx + sw / 2 <= maxCx) {
+            cx = Math.max(cx, rightCx);
+            gy = ridgeY(p, cx) + 22;
+            break;
+          }
+          // Otherwise sit him lower on the hill, below the name.
+          if (nameBottom + sh <= maxGy) {
+            gy = Math.max(gy, nameBottom + sh);
+            break;
+          }
+        }
+      }
     }
     c3.fillStyle = "#22355c";
     c3.beginPath();
@@ -336,11 +378,14 @@ export const Hero = () => {
       paint();
     });
     ro.observe(sec);
+    // The name and card change size once the web fonts arrive, so place him again then.
+    let alive = true;
+    document.fonts?.ready.then(() => { if (alive) paint(); });
     let sr = 0;
     const onScroll = () => { if (!sr) sr = requestAnimationFrame(() => { sr = 0; if (s.current.visible) place(); }); };
     window.addEventListener("scroll", onScroll, { passive: true });
     const clockId = window.setInterval(() => setClock(dharamshalaTime()), 30000);
-    return () => { ro.disconnect(); window.removeEventListener("scroll", onScroll); window.clearInterval(clockId); };
+    return () => { alive = false; ro.disconnect(); window.removeEventListener("scroll", onScroll); window.clearInterval(clockId); };
   }, [paint, place]);
 
   useEffect(() => () => window.clearTimeout(bubbleTimer.current), []);

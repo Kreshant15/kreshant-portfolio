@@ -31,6 +31,7 @@ const section = (title: string) => project.sections?.find((s) => s.title === tit
 const paras = (text?: string) => (text ?? "").split("\n\n").filter(Boolean);
 
 import type { Shot } from "../components/project/Lightbox";
+import { PAGE_FONTS, loadPageFonts } from "../lib/pageFonts";
 
 export const DripHiveProject = () => {
   const [box, setBox] = useState<{ list: Shot[]; i: number } | null>(null);
@@ -40,10 +41,7 @@ export const DripHiveProject = () => {
   useEffect(() => {
     document.body.classList.add("is-night");
     // Page-only fonts: Poppins (the brand's body face) and Rubik Wet Paint (dripping display)
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800;900&family=Rubik+Wet+Paint&display=swap";
-    document.head.appendChild(link);
+    loadPageFonts(PAGE_FONTS.driphive);
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mq = window.matchMedia("(max-width: 700px)");
     const apply = () => { setReduced(rm.matches); setTall(mq.matches); };
@@ -51,7 +49,7 @@ export const DripHiveProject = () => {
     rm.addEventListener("change", apply);
     mq.addEventListener("change", apply);
     window.scrollTo(0, 0);
-    return () => { document.body.classList.remove("is-night"); link.remove(); rm.removeEventListener("change", apply); mq.removeEventListener("change", apply); };
+    return () => { document.body.classList.remove("is-night"); rm.removeEventListener("change", apply); mq.removeEventListener("change", apply); };
   }, []);
 
   const open = (list: Shot[], i: number) => setBox({ list, i });
